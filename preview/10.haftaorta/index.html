@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123832">
+<title>Türkiye'de Bir Okul</title>
+<style>
+  :root {
+    color-scheme: light;
+    font-family: system-ui, -apple-system, sans-serif;
+    --green: #123832;
+    --deep: #0a2723;
+    --cream: #fff8eb;
+    --gold: #ffcb73;
+    --ink: #182e28;
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    color: var(--cream);
+    background: radial-gradient(ellipse at 50% 0%, #26564a, var(--deep) 80%);
+  }
+  button, a { font: inherit }
+  button { cursor: pointer }
+  button:focus-visible, a:focus-visible { outline: 3px solid #de772b; outline-offset: 4px }
+  [hidden] { display: none !important }
+  .shell {
+    width: min(100% - 2rem, 1080px); height: 100%; margin: auto;
+    display: grid; grid-template-rows: auto auto minmax(0, 1fr);
+    padding-block: clamp(.45rem, 2dvh, 1.2rem) clamp(.5rem, 2dvh, 1.5rem);
+  }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: .65rem }
+  .progress { display: flex; align-items: center; gap: .55rem; font-size: .92rem; font-weight: 700 }
+  progress { width: clamp(2.3rem, 10vw, 6rem); height: .5rem; accent-color: var(--gold) }
+  .sound {
+    border: 1px solid #fff8eb60; border-radius: 100px; min-height: 44px;
+    padding: .55rem .85rem; color: var(--cream); background: #fff8eb0d; white-space: nowrap;
+  }
+  .sound[aria-pressed="false"] { background: transparent }
+  header { padding-block: clamp(.45rem, 2dvh, 1.3rem) clamp(.65rem, 2dvh, 1.1rem) }
+  .game-logo {
+    display: block; width: clamp(8.5rem, 18vw, 12.25rem); height: auto;
+    margin-bottom: clamp(.35rem, 1.5dvh, .9rem);
+    padding: .45rem .65rem; border-radius: .6rem; background: #fff;
+  }
+  h1, h2 { font-family: Georgia, serif; font-weight: 700; line-height: 1.04 }
+  h1 { font-size: clamp(1.75rem, min(5.5vw, 8dvh), 4.7rem); letter-spacing: -.045em; margin: 0 }
+  header p { margin: .6rem 0 0; color: #f6e6c9; line-height: 1.45 }
+  .map {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 5px;
+    min-height: 0; max-height: 34rem;
+    padding: 5px; border-radius: 1.25rem; background: #e7c58d;
+    box-shadow: 0 18px 46px #071c1999;
+  }
+  .point {
+    position: relative; isolation: isolate; color: white; background: #365c4e;
+    border: 0; border-radius: .72rem; padding: 0; overflow: hidden;
+    text-align: left; width: 100%; min-height: 0;
+  }
+  .point img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s }
+  .point:hover > img { transform: scale(1.035) }
+  .point[data-point="bayrak"] img { object-position: 63% 23% }
+  .classroom-scene {
+    position: absolute; inset: 0; display: block; overflow: hidden; container-type: size;
+  }
+  .classroom-wall {
+    position: absolute; display: block; top: 25%; left: 50%;
+    width: min(max(100cqw, 150.4cqh), 131cqw, 242cqh); aspect-ratio: 764 / 508;
+    transform: translate(-50%, -25%); container-type: inline-size;
+  }
+  .classroom-wall > img { display: block; width: 100%; height: 100% }
+  .board-title {
+    position: absolute; top: 18.2%; left: 50%; transform: translate(-50%, -50%);
+    font-family: Georgia, serif; font-size: 4.1cqw; font-weight: 700; line-height: 1;
+    color: #742619; white-space: nowrap;
+  }
+  .portrait {
+    position: absolute; left: 27.8%; top: 29.4%; width: 11.15%; aspect-ratio: 233 / 255;
+    background: url("kultur-varliklari/ataturk-kosesi.webp") 52.9% 4.35% / 327.9% 199.2%;
+    box-shadow: 1px 2px 4px #542b1d65;
+  }
+  .portrait-photo {
+    position: absolute; left: 57.4%; top: 27.8%; width: 11.2%; height: 22.1%;
+    background: url("kultur-varliklari/ataturk-arsiv.jpg") center / contain no-repeat;
+    box-shadow: 1px 2px 4px #542b1d65;
+  }
+  .point:after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(transparent 43%, #0a201cba); pointer-events: none;
+  }
+  .label {
+    position: absolute; z-index: 1; inset: auto auto .72rem .75rem;
+    max-width: calc(100% - 1.5rem); display: flex; align-items: center; gap: .5rem;
+    background: var(--deep); padding: .44rem .72rem .44rem .44rem; border-radius: .65rem;
+    font-weight: 750; font-size: clamp(.95rem, 2vw, 1.23rem); line-height: 1.15;
+  }
+  .marker {
+    display: grid; place-items: center; flex: 0 0 1.65rem; height: 1.65rem;
+    color: var(--ink); border-radius: 50%; background: var(--gold); font-size: .88rem;
+  }
+  .point.is-done .marker { background: #b1ebc3 }
+  dialog {
+    width: min(100% - 1.5rem, 570px); max-height: calc(100dvh - 1rem);
+    border: 0; border-radius: 1.2rem; background: var(--cream); color: var(--ink);
+    padding: 0; box-shadow: 0 20px 70px #02130f99;
+  }
+  dialog::backdrop { background: #071e19bb }
+  #station[open] { display: flex; flex-direction: column }
+  .dialog-image {
+    position: relative; flex: 0 1 auto; min-height: 0; aspect-ratio: 2.2; overflow: hidden;
+    background: #244940;
+  }
+  .dialog-image > img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: block; object-fit: cover; object-position: 63% 23%;
+  }
+  .dismiss {
+    position: absolute; inset: .5rem .5rem auto auto;
+    border: 0; border-radius: 50%; width: 44px; height: 44px; font-size: 1.5rem;
+    background: #e9e7d8; color: var(--ink);
+  }
+  .body { position: relative; flex: 0 0 auto; padding: clamp(.75rem, 3vmin, 1.75rem) }
+  .body h2 { padding-inline-end: 2.75rem }
+  h2 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.5rem) }
+  .body p { line-height: 1.5; margin: .7rem 0 }
+  .question { font-weight: 750 }
+  .answers { display: grid; gap: .5rem }
+  .answer {
+    text-align: left; min-height: 44px; padding: .63rem .75rem;
+    border: 1px solid #b8c7b4; border-radius: .6rem; color: var(--ink); background: #fffdf7;
+  }
+  .answer:hover:not([aria-disabled="true"]) { border-color: var(--green); background: #e8f1e4 }
+  .answer.correct { background: #d8efdf; border-color: #43845c }
+  .answer.incorrect { background: #f9e3d6; border-color: #ac4b34 }
+  .answer[aria-disabled="true"] { cursor: default }
+  .actions {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .6rem; min-height: 44px; margin-top: .65rem;
+  }
+  .body .feedback { margin: 0; font-weight: 650 }
+  .actions .primary { flex-shrink: 0 }
+  .feedback[data-tone="warning"] { color: #8b3325 }
+  .primary {
+    display: inline-flex; justify-content: center; align-items: center; min-height: 44px;
+    border: 0; border-radius: .6rem; color: var(--cream); background: var(--green);
+    font-weight: 750; text-decoration: none; padding: .65rem 1rem;
+  }
+  .finish {
+    width: min(100% - 1.5rem, 430px); padding: clamp(1rem, 4vmin, 1.75rem);
+    border-radius: 1rem; background: var(--gold); color: var(--ink);
+  }
+  .finish p { margin: .55rem 0 .8rem }
+  @media (max-width: 560px) {
+    .shell { width: calc(100% - 1.25rem) }
+    .map { max-height: calc((100vw - 1.25rem) / 1.12) }
+    .label { inset: auto .35rem .35rem; max-width: none; padding: .36rem; gap: .32rem }
+    .marker { flex-basis: 1.25rem; height: 1.25rem }
+  }
+  @media (min-width: 540px) and (max-height: 630px) {
+    #station[open] { width: min(100% - 1.5rem, 900px); flex-direction: row }
+    .dialog-image { flex: 1 1 auto; min-width: 0; aspect-ratio: auto }
+    .body { flex-basis: min(57%, 520px) }
+  }
+  @media (min-width: 540px) and (max-height: 440px) {
+    .map { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) }
+  }
+  @media (max-height: 480px) {
+    .game-logo { width: 8.5rem; padding-block: .25rem }
+    header p { margin-top: .35rem }
+    .body h2 { font-size: 1.6rem }
+    .body p { margin-block: .45rem; line-height: 1.35 }
+    .answers { gap: .32rem }
+    .answer { padding-block: .42rem }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .point img { transition: none }
+  }
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="toolbar">
+    <div class="progress">
+      <progress id="progress" value="0" max="4" aria-label="Tamamlanan nokta sayısı"></progress>
+      <span id="progress-text">0 / 4 tamamlandı</span>
+    </div>
+    <button class="sound" id="sound" type="button" aria-pressed="true">Ses açık</button>
+  </div>
+  <header>
+    <img class="game-logo" src="kitap/1.svg" alt="Kurum logosu" width="196" height="57">
+    <h1>Türkiye'de Bir Okul</h1>
+    <p>Dört noktayı keşfet, soruları yanıtla ve kitaba geç.</p>
+  </header>
+  <section class="map" aria-label="Okul haritası">
+    <button class="point" type="button" data-point="bayrak">
+      <img src="kultur-varliklari/bayrak-toreni.webp" alt="" width="764" height="508">
+      <span class="label"><span class="marker" aria-hidden="true">1</span>Bayrak töreni</span>
+    </button>
+    <button class="point" type="button" data-point="nobet">
+      <img src="kultur-varliklari/nobetci-ogretmen.webp" alt="" width="764" height="508">
+      <span class="label"><span class="marker" aria-hidden="true">2</span>Nöbetçi öğretmen</span>
+    </button>
+    <button class="point" type="button" data-point="ataturk">
+      <span class="classroom-scene" aria-hidden="true">
+        <span class="classroom-wall">
+          <img src="kultur-varliklari/ataturk-panosu.webp" alt="" width="1146" height="762">
+          <span class="board-title">Atatürk Köşesi</span>
+          <span class="portrait"></span>
+          <!-- Kamu malı Atatürk fotoğrafı: https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk.jpg -->
+          <span class="portrait-photo"></span>
+        </span>
+      </span>
+      <span class="label"><span class="marker" aria-hidden="true">3</span>Atatürk köşesi</span>
+    </button>
+    <button class="point" type="button" data-point="pano">
+      <img src="kultur-varliklari/sinif-panosu.webp" alt="" width="764" height="508">
+      <span class="label"><span class="marker" aria-hidden="true">4</span>Sınıf panosu</span>
+    </button>
+  </section>
+</main>
+<dialog class="finish" id="finish" aria-labelledby="finish-title">
+  <h2 id="finish-title" tabindex="-1">Dört noktayı keşfettin!</h2>
+  <p id="finish-status" role="status"></p>
+  <a class="primary" id="book" href="kitap/index.html">Kitabı aç</a>
+</dialog>
+<dialog id="station" aria-labelledby="station-title">
+  <div class="dialog-image" id="station-image" aria-hidden="true"></div>
+  <div class="body">
+    <button class="dismiss" id="dismiss" type="button" aria-label="Haritaya dön">×</button>
+    <h2 id="station-title" tabindex="-1"></h2>
+    <p class="question" id="question"></p>
+    <div class="answers" id="answers" role="group" aria-labelledby="question"></div>
+    <div class="actions">
+      <p class="feedback" id="feedback" role="status" aria-atomic="true"></p>
+      <button class="primary" id="continue" type="button" hidden>Haritaya dön</button>
+    </div>
+  </div>
+</dialog>
+<script>
+  const points = {
+    bayrak: {
+      question: "İstiklal Marşı okunurken ne yaparsın?",
+      answers: ["Arkadaşlarımla konuşurum.", "Bayrağa döner ve marşa eşlik ederim.", "Bahçede dolaşırım."],
+      correct: 1,
+      hint: "Öğrencilerin tören sırasında nereye döndüğünü düşün."
+    },
+    nobet: {
+      question: "Teneffüste bir arkadaşın düşerse kimden yardım istersin?",
+      answers: ["Nöbetçi öğretmenden", "Okulun önünden geçen birinden", "Yardıma ihtiyacımız olduğunu kimseye söylemem"],
+      correct: 0,
+      hint: "Teneffüste öğrencilerle ilgilenen kişiyi hatırla."
+    },
+    ataturk: {
+      question: "Sınıfımızda neden bir Atatürk köşesi var?",
+      answers: ["Sınıf duyurularını paylaşmak için", "Atatürk’ü anmak ve onun hakkında bilgi edinmek için", "Haftalık ders programını göstermek için"],
+      correct: 1,
+      hint: "Duvardaki portreye bak. Bu köşe bize kimi hatırlatıyor?"
+    },
+    pano: {
+      question: "Sınıf panosu ne işe yarar?",
+      answers: ["Ders kitaplarını ve defterleri saklamaya", "Sınıf duyurularını paylaşmaya ve öğrenci çalışmalarını sergilemeye", "Sınıftaki oturma düzenini belirlemeye"],
+      correct: 1,
+      hint: "Görselde panoya asılmış resimlere ve notlara bak."
+    }
+  };
+
+  const get = id => document.getElementById(id);
+  const dialog = get("station");
+  const finish = get("finish");
+  const progress = get("progress");
+  const sound = get("sound");
+  const book = get("book");
+  const title = get("station-title");
+  const answers = get("answers");
+  const feedback = get("feedback");
+  const continueButton = get("continue");
+  const completed = new Set();
+  const pointCount = Object.keys(points).length;
+  const audio = Object.fromEntries(
+    ["uyari", "dogru", "tamamlandi"].map(name =>
+      [name, new Audio("kultur-varliklari/" + name + ".wav")]
+    )
+  );
+  let activeSound;
+  let activeButton;
+  let bookTimer;
+
+  function play(name) {
+    if (sound.getAttribute("aria-pressed") !== "true") return;
+    activeSound?.pause();
+    activeSound = audio[name];
+    activeSound.currentTime = 0;
+    activeSound.play().catch(() => {});
+  }
+
+  sound.addEventListener("click", () => {
+    const enabled = sound.getAttribute("aria-pressed") === "false";
+    sound.setAttribute("aria-pressed", String(enabled));
+    sound.textContent = enabled ? "Ses açık" : "Ses kapalı";
+    if (enabled) play("dogru");
+    else activeSound?.pause();
+  });
+
+  function finishGame() {
+    dialog.close();
+    get("finish-status").textContent = "Emre Türkiye’de Okulda kitabı birazdan açılacak.";
+    finish.showModal();
+    get("finish-title").focus({ preventScroll: true });
+    bookTimer = window.setTimeout(() => window.location.assign(book.href), 3500);
+  }
+
+  function openPoint(button) {
+    const key = button.dataset.point;
+    const point = points[key];
+    const heading = button.querySelector(".label").lastChild.textContent.trim();
+    activeButton = button;
+    title.textContent = heading;
+    get("station-image").replaceChildren(button.firstElementChild.cloneNode(true));
+    get("question").textContent = point.question;
+    feedback.textContent = "";
+    delete feedback.dataset.tone;
+    continueButton.hidden = !completed.has(key);
+
+    const choices = point.answers.map((answer, index) => {
+      const choice = document.createElement("button");
+      choice.type = "button";
+      choice.className = "answer";
+      choice.textContent = answer;
+      choice.addEventListener("click", () => {
+        if (choice.getAttribute("aria-disabled") === "true" || completed.has(key)) return;
+        if (index !== point.correct) {
+          choice.classList.add("incorrect");
+          choice.setAttribute("aria-disabled", "true");
+          feedback.dataset.tone = "warning";
+          feedback.textContent = "Bir daha dene. " + point.hint;
+          play("uyari");
+          return;
+        }
+
+        completed.add(key);
+        choice.classList.add("correct");
+        choice.textContent = "✓ " + answer;
+        choices.forEach(option => option.setAttribute("aria-disabled", "true"));
+        button.classList.add("is-done");
+        button.querySelector(".marker").textContent = "✓";
+        button.setAttribute("aria-label", heading + ", tamamlandı");
+        progress.value = completed.size;
+        get("progress-text").textContent = completed.size + " / " + pointCount + " tamamlandı";
+        if (completed.size === pointCount) {
+          play("tamamlandi");
+          finishGame();
+          return;
+        }
+
+        delete feedback.dataset.tone;
+        feedback.textContent = "Doğru! Bu noktayı tamamladın.";
+        continueButton.hidden = false;
+        play("dogru");
+      });
+      if (completed.has(key)) {
+        choice.setAttribute("aria-disabled", "true");
+        if (index === point.correct) {
+          choice.classList.add("correct");
+          choice.textContent = "✓ " + answer;
+        }
+      }
+      return choice;
+    });
+
+    answers.replaceChildren(...choices);
+    dialog.showModal();
+    title.focus({ preventScroll: true });
+  }
+
+  document.querySelectorAll(".point").forEach(button => {
+    button.addEventListener("click", () => openPoint(button));
+  });
+  get("dismiss").addEventListener("click", () => dialog.close());
+  continueButton.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    if (completed.size < pointCount) activeButton?.focus({ preventScroll: true });
+  });
+  finish.addEventListener("cancel", event => event.preventDefault());
+  window.addEventListener("pagehide", () => window.clearTimeout(bookTimer));
+  window.addEventListener("pageshow", event => {
+    if (event.persisted && finish.open) {
+      get("finish-status").textContent = "Kitabı yeniden açabilirsin.";
+    }
+  });
+</script>
+</body>
+</html>

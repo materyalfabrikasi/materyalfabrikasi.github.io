@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#113d35">
+  <title>Okuldan Okula: Benzerlikler ve Farklar</title>
+  <link rel="stylesheet" href="parkur/oyun.css">
+  <script src="parkur/oyun.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <img src="kitap/1.svg" alt="Kurum logosu" width="160" height="47">
+      <div class="tools">
+        <button type="button" id="sound" aria-pressed="true">♪ <span id="sound-label">Ses açık</span></button>
+        <button type="button" id="reset">Yeniden başla</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="heading">
+      <div>
+        <h1>Okuldan Okula:<span class="title-detail"> Benzerlikler ve Farklar</span></h1>
+        <p>Zar at, piyonunu ilerlet ve Türkiye’deki okul yaşamını kendi okulunla karşılaştır.</p>
+      </div>
+      <div class="star-count" role="status" aria-label="Kültür yıldızları"><span aria-hidden="true">★</span><strong id="stars">0</strong><span>/ 10</span></div>
+    </div>
+    <div class="layout">
+      <section class="board" aria-label="Oyun tahtası">
+        <div class="board-top"><h2>Okul haritası</h2><span><span class="station-key" aria-hidden="true">★</span> Kültür durağı</span></div>
+        <div class="map-space">
+          <div class="scene">
+            <img class="landscape" src="parkur/bahce.jpg" alt="">
+            <canvas id="track" width="2000" height="1260" aria-label="Başlangıçtan bitişe 30 kareli kıvrımlı yol. On yıldızlı karede kültür durağı bulunur."></canvas>
+            <span class="start-label">BAŞLANGIÇ</span>
+            <span class="finish-label">BİTİŞ</span>
+            <div id="pawn" class="pawn" aria-hidden="true"><span class="pawn-body"><i></i></span></div>
+          </div>
+        </div>
+        <div class="board-bottom"><span><i class="player-dot"></i> <span id="position">Piyon başlangıçta</span></span><span id="board-progress">0 / 30 kare</span></div>
+      </section>
+      <section class="controls" aria-label="Oyun sırası">
+        <div class="turn-panel">
+          <div class="dice" id="dice" aria-hidden="true"></div>
+          <div><p class="eyebrow">ZAR SONUCU</p><strong id="result">—</strong></div>
+        </div>
+        <div id="turn" class="card">
+          <h2 tabindex="-1" id="turn-title">Sıra sende</h2>
+          <p id="turn-copy">Piyon, zar kadar ilerler. Yıldızlı karelerde durup cevabını sesli söyle.</p>
+          <button type="button" class="primary" id="roll">Zar at</button>
+        </div>
+        <div id="station" class="card question" hidden>
+          <p class="eyebrow" id="station-id"></p>
+          <h2 id="station-title" tabindex="-1"></h2>
+          <p id="station-context" class="context"></p>
+          <p id="station-question" class="question-text"></p>
+          <p class="spoken">Cevabını sesli söyle.</p>
+          <button type="button" class="primary" id="answer">Cevapladım, devam et</button>
+        </div>
+        <div id="finish" class="card" hidden>
+          <div class="medal" aria-hidden="true">★</div>
+          <h2 id="finish-title" tabindex="-1">Kültür Yolcusu Rozeti</h2>
+          <p>10 yıldız topladın! Şimdi kitabı oku ve sonundaki soruyu kendi okulundan örnek vererek cevapla.</p>
+          <a id="book" class="primary" href="kitap/index.html#kultur-parkuru">Kitabı aç</a>
+          <p class="book-status" id="book-status" hidden>Kitap birazdan açılıyor…</p>
+        </div>
+      </section>
+    </div>
+    <span class="sr-only" id="live" role="status" aria-live="polite"></span>
+  </main>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <h2 id="reset-title">Parkur yeniden başlasın mı?</h2>
+    <p>Piyon başlangıca döner ve yıldızların sıfırlanır.</p>
+    <form method="dialog">
+      <button value="cancel" autofocus>Vazgeç</button>
+      <button value="reset" class="dialog-primary">Yeniden başla</button>
+    </form>
+  </dialog>
+</body>
+</html>

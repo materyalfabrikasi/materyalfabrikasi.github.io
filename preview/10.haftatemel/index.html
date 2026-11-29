@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f39">
+  <title>Türkiye’de Bir Okul Ziyareti</title>
+  <link rel="stylesheet" href="oyun.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <img src="kitap/1.svg" alt="Ülkem Yanımda">
+      <p class="course">Çevrim İçi Türkçe ve Türk Kültürü</p>
+      <button class="sound" id="sound" type="button" aria-pressed="true">Oyun sesi açık</button>
+    </header>
+    <main>
+      <section id="intro" class="card intro" aria-labelledby="title">
+        <div class="intro-copy">
+          <h1 id="title">Türkiye’de bir okul ziyareti</h1>
+          <p>Türkiye’de bir okulu ziyaret ediyorsun. Ne söylerdin, ne yapardın? Doğru cevabı seç.</p>
+          <button class="primary" id="start" type="button">Oyuna başla <span aria-hidden="true">→</span></button>
+        </div>
+        <img class="intro-image" src="gorseller/sahne-1.jpg" alt="Öğretmen ve öğrenciler okul bahçesinde buluşuyor." fetchpriority="high">
+      </section>
+
+      <section id="game" hidden aria-labelledby="scene-title">
+        <div class="progress-line">
+          <span id="position"></span>
+          <div class="steps" id="steps" aria-hidden="true"></div>
+        </div>
+        <div class="card scene">
+          <figure id="scene-figure">
+            <img id="scene-image" alt="">
+          </figure>
+          <div class="question-panel">
+            <h2 id="scene-title" tabindex="-1"></h2>
+            <p id="dialogue" class="dialogue"></p>
+            <h3 id="question"></h3>
+            <div class="choices" id="choices" role="group" aria-labelledby="question"></div>
+            <p id="feedback" role="status"></p>
+            <div class="next-row">
+              <button class="primary" id="next" type="button" hidden>Sıradaki sahne <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish" class="card finish" aria-labelledby="finish-title" hidden>
+        <div class="finish-mark" aria-hidden="true">✓</div>
+        <h2 id="finish-title" tabindex="-1">Okul ziyaretini tamamladın!</h2>
+        <p>Şimdi Emre’nin okul macerasını okuyup dinleyebilirsin.</p>
+        <div class="collection" id="collection" aria-hidden="true"></div>
+        <a class="primary" href="kitap/index.html">Kitabı aç <span aria-hidden="true">→</span></a>
+        <p class="countdown" id="countdown">Kitap 5 saniye içinde açılacak.</p>
+        <button class="quiet" id="again" type="button">Yeniden oyna</button>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

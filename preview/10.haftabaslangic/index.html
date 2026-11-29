@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f5ed">
+<title>Okulumdaki Kelimeler · Eksik Harf Oyunu</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f8f5ed;
+    --white: #fffdf8;
+    --ink: #142c2a;
+    --muted: #4a5d54;
+    --dark: #122f2e;
+    --line: #d9ded2;
+    --lime: #dff67f;
+    font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--paper); }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid #ae4d23; outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  .shell { width: min(1024px, 100% - 48px); margin-inline: auto; }
+  header {
+    min-height: 72px; display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; border-bottom: 1px solid var(--line);
+  }
+  .logo { display: block; width: clamp(120px, 21vw, 182px); height: auto; }
+  .course { color: var(--muted); font-size: .82rem; font-weight: 700; text-align: right; }
+  h1, h2, p { margin: 0; }
+  p { line-height: 1.5; color: var(--muted); }
+  h1, h2 { line-height: 1; letter-spacing: -.055em; font-weight: 850; }
+  .intro {
+    display: grid; grid-template-columns: .9fr 1.1fr; align-items: center;
+    gap: clamp(24px, 4.6vw, 54px); padding-block: clamp(34px, 7vw, 78px);
+  }
+  .intro .topic { font-size: .92rem; font-weight: 800; letter-spacing: .035em; }
+  h1 { font-size: clamp(2.7rem, 5.2vw, 4.7rem); margin: .14em 0 .18em; }
+  .intro p { max-width: 31ch; font-size: clamp(1rem, 2vw, 1.15rem); margin-bottom: 23px; }
+  .primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+    min-height: 48px; padding: 10px 18px; border: 1px solid var(--dark); border-radius: 11px;
+    background: var(--lime); color: var(--ink); font-weight: 820; text-decoration: none;
+  }
+  .primary:hover { background: #eeffad; }
+  .hero {
+    position: relative; isolation: isolate; padding: 22px 22px 37px; margin: 0;
+    background: var(--dark); border: 1px solid var(--dark); border-radius: 26px;
+    box-shadow: 0 12px 0 #d8ddd1;
+  }
+  .hero img { display: block; width: 100%; aspect-ratio: 1.15; object-fit: cover; border-radius: 14px; }
+  .preview {
+    position: absolute; display: flex; gap: 6px; right: 27px; bottom: 13px;
+    transform: rotate(-4deg);
+  }
+  .preview span {
+    display: grid; place-items: center; width: clamp(35px, 6vw, 53px); aspect-ratio: 1;
+    color: var(--ink); background: var(--white); border: 1px solid var(--ink);
+    border-radius: 8px; box-shadow: 0 4px 0 var(--ink); font-size: 1.4rem; font-weight: 850;
+  }
+  .preview .missing { background: var(--lime); }
+  .game { padding: 19px 0 30px; }
+  .game-header { display: flex; align-items: center; justify-content: space-between; gap: 17px; }
+  .game-header h1 { font-size: clamp(2.05rem, 5vw, 3.7rem); margin: 0; }
+  .meter { width: clamp(83px, 19vw, 148px); flex: 0 0 auto; }
+  .counter { display: block; font-size: .86rem; font-weight: 800; text-align: right; margin-bottom: 4px; }
+  progress {
+    display: block; width: 100%; height: 8px; overflow: hidden; appearance: none;
+    border: 0; border-radius: 999px; background: #dbe2d2;
+  }
+  progress::-webkit-progress-bar { background: #dbe2d2; }
+  progress::-webkit-progress-value { background: #347460; border-radius: 999px; }
+  progress::-moz-progress-bar { background: #347460; border-radius: 999px; }
+  .stage {
+    margin-top: 14px; overflow: hidden; border-radius: 22px;
+    border: 1px solid #c8d3c5; box-shadow: 0 8px 0 #e4e7db;
+  }
+  .clue-card {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 110px;
+    align-items: center; gap: clamp(12px, 2.6vw, 28px);
+    padding: clamp(12px, 2vw, 19px); background: var(--white);
+  }
+  .clue {
+    display: block; width: 100%; max-height: 320px; aspect-ratio: 1.38; object-fit: contain;
+    background: #f1eee3; border: 1px solid #e0ded2; border-radius: 12px;
+  }
+  .prompt { font-size: clamp(.82rem, 1.8vw, 1rem); font-weight: 720; }
+  .puzzle { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 8px; }
+  .word { display: flex; gap: 3px; }
+  .tile {
+    display: grid; place-items: center; width: clamp(22px, 4.1vw, 47px); height: clamp(34px, 5vw, 48px);
+    font-size: clamp(1.1rem, 3vw, 1.65rem); font-weight: 850; border: 1px solid #dbe0d2;
+    background: #f2f3e9; border-radius: 7px; box-shadow: 0 2px 0 #dbe0d2;
+  }
+  .tile.gap { background: var(--white); border: 1px dashed #59695d; box-shadow: none; }
+  .tile.active { background: var(--lime); border: 1px solid #536926; box-shadow: 0 2px 0 #8da64b; }
+  .tile.filled { background: #d8eee0; color: #164b36; border: 1px solid #8dbba2; }
+  .flower-counter {
+    position: relative; display: grid; justify-items: center; align-self: center;
+    min-width: 95px; color: var(--muted); font-size: .78rem; font-weight: 760;
+    white-space: nowrap;
+  }
+  .flower { position: relative; width: 98px; height: 105px; }
+  .flower-head {
+    position: absolute; z-index: 1; top: 36px; left: 50%;
+  }
+  .stem {
+    position: absolute; width: 6px; height: 54px; bottom: 8px; left: calc(50% - 3px);
+    border-radius: 5px; background: #387c5b;
+  }
+  .stem::before, .stem::after {
+    content: ""; position: absolute; background: #65a473; width: 22px; height: 11px;
+    border-radius: 0 11px; transform: rotate(22deg); right: 3px; bottom: 17px;
+  }
+  .stem::after {
+    right: auto; left: 3px; bottom: 27px; transform: rotate(-25deg); border-radius: 11px 0;
+  }
+  .petal {
+    position: absolute; inset: 0 auto auto 0;
+    transition: transform .55s ease-in, opacity .55s ease-in;
+  }
+  .petal::before {
+    content: ""; position: absolute; width: 23px; height: 31px; top: -15.5px; left: -11.5px;
+    border: 1px solid #b95946; border-radius: 70% 70% 60% 60%;
+    background: linear-gradient(#f8ab8b, #ed846b);
+    transform: rotate(var(--angle)) translateY(-20px);
+  }
+  .petal.fallen { transform: translate(var(--drift), 43px) rotate(28deg); opacity: 0; }
+  .flower-core {
+    position: absolute; z-index: 2; top: -12px; left: -12px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #f6cf62; border: 2px solid #ad763b; box-shadow: inset 0 0 0 2px #ffe49a;
+  }
+  .letter-deck { padding: 20px 15px; background: var(--dark); }
+  .letter-grid {
+    display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 7px; max-width: 730px; margin-inline: auto;
+  }
+  .letter-key {
+    min-width: 0; min-height: 45px; padding: 4px 0;
+    border: 1px solid #c9d7bf; border-radius: 8px;
+    color: var(--ink); background: #f3f5e6; box-shadow: 0 3px 0 #8aab9d;
+    font-size: clamp(1.07rem, 2.75vw, 1.36rem); font-weight: 850; line-height: 1;
+  }
+  .letter-key:focus-visible { outline: 2px solid #fff3b4; outline-offset: 2px; }
+  .letter-key:hover:not(:disabled) { background: var(--lime); }
+  .letter-key:disabled { cursor: default; }
+  .letter-key[data-answer="wrong"] {
+    color: #fff8ef; background: #9d3f37; border-color: #d98d79; box-shadow: 0 3px 0 #642a25;
+  }
+  .letter-key[data-answer="correct"] {
+    color: #183b28; background: #bce4b9; border-color: #b6d2a2; box-shadow: 0 3px 0 #648b6c;
+  }
+  .round-actions {
+    min-height: 60px; display: flex; align-items: center; justify-content: space-between;
+    gap: 9px 15px; flex-wrap: wrap; padding: 8px clamp(12px, 2vw, 19px); background: var(--white);
+  }
+  .feedback { font-size: .92rem; font-weight: 720; }
+  .feedback[data-state="error"] { color: #952c2c; }
+  .feedback[data-state="success"] { color: #145d40; }
+  .round-actions .primary { min-height: 41px; }
+  .quiet {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 41px;
+    padding: 5px 9px; border: 0; background: transparent; color: var(--muted);
+    font-size: .86rem; font-weight: 740; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .restart { margin-top: 12px; }
+  dialog {
+    width: min(440px, 100% - 36px); padding: 29px 20px; border: 1px solid var(--line);
+    border-radius: 22px; background: var(--white); color: var(--ink); text-align: center;
+    box-shadow: 0 15px 60px #091d1a60;
+  }
+  dialog::backdrop { background: #0a221dbb; }
+  dialog h2 { font-size: clamp(2rem, 5vw, 2.9rem); }
+  dialog p { margin: 12px 0 19px; }
+  .end-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+  @media (max-width: 760px) {
+    .clue-card { grid-template-columns: minmax(0, 1fr) 96px; gap: 8px 10px; }
+    .clue { grid-column: 1 / -1; max-height: min(53vw, 290px); }
+    .flower-counter { grid-column: 2; grid-row: 2; min-width: 0; }
+    .word-panel { grid-column: 1; grid-row: 2; }
+    .tile { width: clamp(20px, 5.8vw, 36px); }
+  }
+  @media (max-width: 640px) {
+    .shell { width: calc(100% - 24px); }
+    header { min-height: 58px; }
+    .course { font-size: .7rem; }
+    .intro { grid-template-columns: 1fr; }
+    .hero { max-width: 430px; padding: 13px 13px 29px; }
+    .letter-deck { padding: 14px 12px 16px; }
+    .letter-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .petal { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <img class="logo" src="kitap/1.svg" alt="Ders logosu">
+    <span class="course">Çevrim İçi Türkçe ve Türk Kültürü</span>
+  </header>
+  <main>
+    <section id="intro" class="intro" aria-labelledby="title">
+      <div>
+        <p class="topic">Eksik Harf Oyunu</p>
+        <h1 id="title">Okulumdaki Kelimeler</h1>
+        <p>Eksik harfi bul. Her yanlış seçimde çiçeğin bir yaprağı düşer. Sekiz kelimeyi tamamlayınca Emre’nin kitabı açılır.</p>
+        <button id="start" class="primary" type="button">Oyuna başla <span aria-hidden="true">→</span></button>
+      </div>
+      <figure class="hero" aria-hidden="true">
+        <img src="assets/okul-resmi-meb.svg" alt="">
+        <div class="preview"><span>O</span><span class="missing">?</span><span class="missing">?</span><span>L</span></div>
+      </figure>
+    </section>
+    <section id="game" class="game" aria-labelledby="game-title" hidden>
+      <div class="game-header">
+        <h1 id="game-title" tabindex="-1">Eksik Harfi Bul</h1>
+        <div class="meter">
+          <span id="counter" class="counter"></span>
+          <progress id="progress" aria-label="Tamamlanan kelime sayısı" max="8" value="0"></progress>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="clue-card">
+          <img id="clue" class="clue" alt="">
+          <div class="word-panel">
+            <p class="prompt">Görsele bak. Yeşil kutuya gelecek harfi seç.</p>
+            <div id="puzzle" class="puzzle" role="img"></div>
+          </div>
+          <div class="flower-counter">
+            <div class="flower" aria-hidden="true">
+              <div class="stem"></div>
+              <div id="flower-head" class="flower-head"><div class="flower-core"></div></div>
+            </div>
+            <span id="petal-count"></span>
+          </div>
+        </div>
+        <div class="letter-deck">
+          <div id="letters" class="letter-grid" role="group" aria-label="Türk alfabesinin 29 harfi"></div>
+        </div>
+        <div class="round-actions">
+          <p id="feedback" class="feedback" role="status"></p>
+          <button id="retry" class="primary" type="button" hidden>Bu kelimeyi yeniden dene</button>
+          <button id="next" class="primary" type="button" hidden>Sıradaki kelime <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <button id="restart" class="quiet restart" type="button">Yeniden başla</button>
+    </section>
+  </main>
+</div>
+<dialog id="finish" aria-labelledby="finish-title">
+  <h2 id="finish-title">Sekiz kelime tamam!</h2>
+  <p id="countdown">Emre’nin kitabı 5 saniye içinde açılacak.</p>
+  <div class="end-actions">
+    <a id="book" class="primary" href="kitap/index.html">Kitabı aç <span aria-hidden="true">→</span></a>
+    <button id="again" class="quiet" type="button">Tekrar oyna</button>
+  </div>
+</dialog>
+<script>
+  'use strict';
+
+  const rounds = [
+    { image: 'okul-resmi-meb.svg', word: 'okul', missing: [1, 2], clue: 'Çok pencereli bir bina, giriş kapısı ve kapıya uzanan yol.' },
+    { image: 'sinif-pro.png', word: 'sınıf', missing: [1, 4], clue: 'Yazı tahtasının karşısında dizilmiş masalar ve sandalyeler.' },
+    { image: 'ogretmen-pro.png', word: 'öğretmen', missing: [1, 5], clue: 'Yazı tahtasının yanında, elinde kitap tutan bir yetişkin.' },
+    { image: 'ogrenci-pro.png', word: 'öğrenci', missing: [0, 5], clue: 'Sırt çantalı, elinde defter olan bir çocuk.' },
+    { image: 'sira-pro.png', word: 'sıra', missing: [1, 2], clue: 'Tahta bir masa ve ona eşlik eden bir sandalye.' },
+    { image: 'bahce-resmi-meb.svg', word: 'okul bahçesi', missing: [7, 8], clue: 'Okul binasının önündeki ağaçlı, açık oyun alanı.' },
+    { image: 'pano-pro.png', word: 'pano', missing: [0, 2], clue: 'Üzerine renkli resimler iğnelenmiş, duvara asılı mantar levha.' },
+    { image: 'bayrak-pro.png', word: 'Türk bayrağı', missing: [1, 10], clue: 'Direkte dalgalanan kırmızı kumaş üzerinde beyaz ay ve yıldız.' }
+  ];
+
+  const alphabet = Array.from('ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ');
+  const petalTotal = 6;
+  const byId = id => document.getElementById(id);
+  const game = byId('game');
+  const puzzle = byId('puzzle');
+  const letters = byId('letters');
+  const feedback = byId('feedback');
+  const retry = byId('retry');
+  const next = byId('next');
+  const finish = byId('finish');
+  const book = byId('book');
+  const keys = new Map();
+  const petals = [];
+
+  let roundIndex = 0;
+  let filled = 0;
+  let petalsLeft = petalTotal;
+  let redirectTimer;
+
+  for (const letter of alphabet) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'letter-key';
+    button.textContent = letter;
+    button.addEventListener('click', () => chooseLetter(letter));
+    keys.set(letter, button);
+    letters.append(button);
+  }
+
+  for (let index = 0; index < petalTotal; index++) {
+    const petal = document.createElement('div');
+    petal.className = 'petal';
+    petal.style.setProperty('--angle', index * 60 + 'deg');
+    petal.style.setProperty('--drift', (index % 2 === 0 ? -22 : 22) + 'px');
+    petals.push(petal);
+    byId('flower-head').append(petal);
+  }
+
+  function updateFlower() {
+    for (const [index, petal] of petals.entries()) {
+      petal.classList.toggle('fallen', index >= petalsLeft);
+    }
+    byId('petal-count').textContent = petalsLeft + ' / ' + petalTotal + ' yaprak';
+  }
+
+  function clearKeys() {
+    for (const button of keys.values()) {
+      button.disabled = false;
+      delete button.dataset.answer;
+    }
+  }
+
+  function lockKeys() {
+    for (const button of keys.values()) button.disabled = true;
+  }
+
+  function updatePuzzle() {
+    const { word, missing } = rounds[roundIndex];
+    const label = [];
+    puzzle.replaceChildren();
+    let group = document.createElement('span');
+    group.className = 'word';
+    puzzle.append(group);
+
+    for (const [index, letter] of Array.from(word).entries()) {
+      if (letter === ' ') {
+        label.push('–');
+        group = document.createElement('span');
+        group.className = 'word';
+        puzzle.append(group);
+        continue;
+      }
+      const gapIndex = missing.indexOf(index);
+      const isGap = gapIndex !== -1;
+      const isFilled = isGap && gapIndex < filled;
+      const tile = document.createElement('span');
+      tile.className = 'tile';
+      tile.classList.toggle('gap', isGap);
+      tile.classList.toggle('active', isGap && gapIndex === filled);
+      tile.classList.toggle('filled', isFilled);
+      tile.textContent = isGap && !isFilled ? (gapIndex === filled ? '?' : '') : letter;
+      label.push(isGap && !isFilled ? 'boş kutu' : letter);
+      group.append(tile);
+    }
+    puzzle.setAttribute('aria-label', label.join(' '));
+  }
+
+  function renderRound() {
+    const { image, clue } = rounds[roundIndex];
+    filled = 0;
+    petalsLeft = petalTotal;
+    byId('counter').textContent = (roundIndex + 1) + ' / ' + rounds.length;
+    byId('progress').value = roundIndex;
+    byId('clue').src = 'assets/' + image;
+    byId('clue').alt = clue;
+    feedback.textContent = '';
+    delete feedback.dataset.state;
+    retry.hidden = true;
+    next.hidden = true;
+    clearKeys();
+    updateFlower();
+    updatePuzzle();
+    byId('game-title').focus();
+  }
+
+  function chooseLetter(letter) {
+    const { word, missing } = rounds[roundIndex];
+    if (petalsLeft === 0 || filled === missing.length) return;
+
+    const guess = keys.get(letter);
+    if (letter.toLocaleLowerCase('tr') !== word[missing[filled]]) {
+      guess.disabled = true;
+      guess.dataset.answer = 'wrong';
+      petalsLeft--;
+      updateFlower();
+      feedback.dataset.state = 'error';
+      if (petalsLeft === 0) {
+        feedback.textContent = 'Bütün yapraklar düştü. Bu kelimeyi yeniden deneyebilirsin.';
+        lockKeys();
+        retry.hidden = false;
+        retry.focus();
+      } else {
+        feedback.textContent = letter + ' bu kutuya uymadı. Kalan yaprak: ' + petalsLeft + '.';
+        const nextKey = [...keys.values()].find(button => !button.disabled);
+        if (document.activeElement === guess || document.activeElement === document.body) {
+          nextKey.focus({ preventScroll: true });
+        }
+      }
+      return;
+    }
+
+    clearKeys();
+    guess.dataset.answer = 'correct';
+    filled++;
+    updatePuzzle();
+    feedback.dataset.state = 'success';
+    if (filled < missing.length) {
+      feedback.textContent = 'Doğru! Şimdi sıradaki boş kutuyu doldur.';
+      return;
+    }
+
+    feedback.textContent = 'Doğru! ' + word;
+    byId('progress').value = roundIndex + 1;
+    lockKeys();
+    if (roundIndex === rounds.length - 1) {
+      openFinish();
+    } else {
+      next.hidden = false;
+      next.focus();
+    }
+  }
+
+  function openFinish() {
+    let seconds = 5;
+    byId('countdown').textContent = 'Emre’nin kitabı 5 saniye içinde açılacak.';
+    finish.showModal();
+    redirectTimer = setInterval(() => {
+      seconds--;
+      if (seconds === 0) {
+        clearInterval(redirectTimer);
+        window.location.assign(book.href);
+        return;
+      }
+      byId('countdown').textContent = 'Emre’nin kitabı ' + seconds + ' saniye içinde açılacak.';
+    }, 1000);
+  }
+
+  function startGame() {
+    clearInterval(redirectTimer);
+    if (finish.open) finish.close();
+    roundIndex = 0;
+    byId('intro').hidden = true;
+    game.hidden = false;
+    renderRound();
+  }
+
+  byId('start').addEventListener('click', startGame);
+  byId('restart').addEventListener('click', startGame);
+  byId('again').addEventListener('click', startGame);
+  retry.addEventListener('click', renderRound);
+  next.addEventListener('click', () => {
+    roundIndex++;
+    renderRound();
+  });
+  game.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.repeat || event.key.length !== 1) return;
+    const letter = event.key.toLocaleUpperCase('tr');
+    const button = keys.get(letter);
+    if (button && !button.disabled) {
+      event.preventDefault();
+      button.click();
+    }
+  });
+  finish.addEventListener('cancel', event => {
+    event.preventDefault();
+    startGame();
+  });
+  book.addEventListener('click', () => clearInterval(redirectTimer));
+</script>
+</body>
+</html>
