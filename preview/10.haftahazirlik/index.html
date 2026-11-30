@@ -577,6 +577,18 @@ body.kid .chip,body.kid .hint,body.kid .move,body.kid .foot,body.kid .lwords,bod
 .aname2{font-weight:800;font-size:18px;color:var(--ink);margin-right:4px;white-space:nowrap}
 .aname2:empty{display:none}
 
+.aask{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;box-shadow:var(--shadow);padding:5px 22px 5px 6px;margin-right:12px;opacity:0;transform:scale(.6)}
+.aask.on{opacity:1;transform:none;transition:all .45s cubic-bezier(.2,1.6,.4,1)}
+.aqic{width:58px;height:58px;border-radius:16px;background:#FFF5D9;display:grid;place-items:center}
+.aqic svg{width:50px;height:50px}
+#aqtx{font-size:30px;font-weight:800;white-space:nowrap}
+.aroomc .arl{position:absolute;left:14px;bottom:12px;background:#fff;border-radius:999px;padding:2px 18px;font-size:26px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.aroomc.ahint{animation:ahint 1.4s ease-in-out infinite}
+@keyframes ahint{50%{box-shadow:0 0 0 8px #fff,0 0 0 18px rgba(255,194,61,.75),var(--shadow);transform:scale(1.03)}}
+.hid{cursor:pointer}
+.hid.shake{animation:hshake .45s}
+@keyframes hshake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+
 </style>
 </head>
 <body>
@@ -1501,6 +1513,7 @@ body.kid .chip,body.kid .hint,body.kid .move,body.kid .foot,body.kid .lwords,bod
 <!-- ===== BURADA NE VAR? ===== -->
 <section class="screen" id="av">
   <div class="bar"><button class="round" data-go="home"><svg><use href="#ic-home"/></svg></button><h2>Haydi Eşyaları Bulalım</h2><div class="sp"></div>
+    <div class="aask ask" id="aask"><button class="speak" id="aspeak" title="Tekrar dinle"><svg><use href="#ic-sound"/></svg></button><span class="aqic" id="aqic"></span><span id="aqtx"></span></div>
     <div class="abox"><svg class="abx" viewBox="0 0 200 200"><use href="#i-kutu" width="200" height="200"/></svg><span class="aname2" data-ad="iyelik" data-ek="kutusu"></span><div class="aslots" id="aslots"></div></div></div>
   <div class="awrap">
     <div class="amap" id="amap"></div>
@@ -1546,7 +1559,7 @@ body.kid .chip,body.kid .hint,body.kid .move,body.kid .foot,body.kid .lwords,bod
 <div id="wipe"></div>
 
 <script>
-const CLIPS=new Set(["aferin", "burada-canta-var", "burada-defter-var", "burada-kalem-var", "burada-kitap-var", "burada-ne-var", "burada-silgi-var", "burasi-bahce", "burasi-kantin", "burasi-koridor", "burasi-neresi", "burasi-sinif", "dinle-ve-goster", "dokun-ve-dinle", "dolabi-ac", "harika", "haydi-esyalari-bulalim", "tekrar-dene"]);
+const CLIPS=new Set(["aferin", "burada-canta-var", "burada-defter-var", "burada-kalem-var", "burada-kitap-var", "burada-ne-var", "burada-silgi-var", "burasi-bahce", "burasi-kantin", "burasi-koridor", "burasi-neresi", "burasi-sinif", "canta-nerede", "defter-nerede", "dinle-ve-goster", "dokun-ve-dinle", "dolabi-ac", "harika", "haydi-esyalari-bulalim", "kalem-nerede", "kitap-nerede", "silgi-nerede", "tekrar-dene"]);
 const ACTS=['video','dolap','av'];
 const TITLE={video:'Görüntülü Arama',dolap:'Dolaplar',av:'Haydi Eşyaları Bulalım'};
 const ICON={video:'i-tablet',dolap:'i-dolap',av:'i-buyutec'};
@@ -1646,7 +1659,7 @@ $('rBtn').onclick=e=>{e.stopPropagation();sfx.pop();
   $('reward').classList.remove('open');
   if(rewardFinal)izleOpen(); else nextAct();
 };
-function confetti(n){const cols=['#FF6B57','#2BB3A3','#FFC845','#8C7CF0','#FF8FA3','#5DBB63'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%6];d.style.setProperty('--d',(1.6+Math.random()*1.6)+'s');d.style.setProperty('--x',(Math.random()*200-100)+'px');d.style.setProperty('--r',(Math.random()*720-360)+'deg');d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}}
+function confetti(n){const cols=window.CONF_COLS||['#FF6B57','#2BB3A3','#FFC845','#8C7CF0','#FF8FA3','#5DBB63'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%6];d.style.setProperty('--d',(1.6+Math.random()*1.6)+'s');d.style.setProperty('--x',(Math.random()*200-100)+'px');d.style.setProperty('--r',(Math.random()*720-360)+'deg');d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}}
 
 /* soru → çocuk söyler → cevap */
 let qaId=0;
@@ -1723,7 +1736,7 @@ $('playBtn').onclick=()=>{
 };
 
 /* ===== OYUN SONU VİDEOSU (dokun ve izle) ===== */
-function izleOpen(){hush();const v=$('vidEl');try{v.pause();v.currentTime=0}catch(e){}$('vidWrap').classList.remove('playing');go('izle')}
+function izleOpen(){if(window.NOVIDEO){adOpen();return}hush();const v=$('vidEl');try{v.pause();v.currentTime=0}catch(e){}$('vidWrap').classList.remove('playing');go('izle')}
 function izlePlay(){ac();const v=$('vidEl');v.play().then(()=>$('vidWrap').classList.add('playing')).catch(()=>{})}
 $('vidPlay').onclick=izlePlay;
 $('vidEl').addEventListener('pause',()=>{if(!$('vidEl').ended)$('vidWrap').classList.remove('playing')});
@@ -1800,25 +1813,38 @@ async function lOpen(L){
 }
 $('lspeak').onclick=()=>{ac();const t=$('ltext').textContent;if(t&&t!=='…')sayP(t)};
 
-/* ===== 3) KAYIP EŞYA AVI ===== */
+/* ===== 3) HAYDİ EŞYALARI BULALIM – odaya girince "… nerede?" ===== */
 const HIDE={sinif:[['silgi',230,296,72,-6]],koridor:[['canta',560,430,120,0],['kalem',290,560,90,0]],bahce:[['kitap',800,432,92,0]],kantin:[['defter',112,304,78,-4]]};
-let aFound={}, aLock=false, aRun=0, aCur=null;
+const AQ={silgi:'Silgi nerede?',canta:'Çanta nerede?',kalem:'Kalem nerede?',kitap:'Kitap nerede?',defter:'Defter nerede?'};
+let aFound={}, aLock=false, aRun=0, aCur=null, aT=null;
 const ALLE=Object.keys(E);
 function aMap(){
-  $('amap').innerHTML=Object.keys(P).map(k=>{const left=HIDE[k].filter(h=>!aFound[h[0]]).length;
-    return `<div class="aroomc tap${left?'':' clear'}" data-k="${k}"><svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice"><use href="#${P[k].ic}" width="1200" height="640"/></svg>${left?`<span class="acnt">${left}</span>`:''}</div>`}).join('');
+  $('amap').innerHTML=Object.keys(P).map(k=>{const left=HIDE[k].some(h=>!aFound[h[0]]);
+    return `<div class="aroomc tap${left?'':' clear'}" data-k="${k}"><svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice"><use href="#${P[k].ic}" width="1200" height="640"/></svg><span class="arl">${P[k].w}</span></div>`}).join('');
   $('amap').querySelectorAll('.aroomc').forEach(c=>c.onclick=()=>{if(!c.classList.contains('clear'))aEnter(c.dataset.k)});
 }
+function aShowQ(on){
+  $('aask').classList.remove('on'); if(!on||!aT)return;
+  $('aqic').innerHTML=svgIcon(E[aT].ic); $('aqtx').textContent=AQ[aT]; void $('aask').offsetWidth; $('aask').classList.add('on');
+}
+async function aAskIn(){ // odanın içindeki sıradaki eşyayı sor
+  const run=aRun; aT=(HIDE[aCur].find(h=>!aFound[h[0]])||[])[0]; if(!aT)return;
+  aShowQ(true); $('ascn').querySelectorAll('.hid').forEach(h=>h.classList.toggle('tgt',h.dataset.e===aT));
+  await sayP(AQ[aT]); if(run!==aRun)return; aLock=false;
+}
 async function aEnter(k){
-  if(aLock||curScreen!=='av')return; aLock=true; ac(); sfx.whoop(); aCur=k; const run=aRun;
+  if(aLock||curScreen!=='av')return; aLock=true; ac(); hush(); sfx.whoop(); aCur=k; const run=aRun;
   const items=HIDE[k].filter(h=>!aFound[h[0]]);
   $('ascn').innerHTML=`<use href="#${P[k].ic}" width="1200" height="640"/>`+items.map(([e,x,y,s,r])=>`<g class="hid" data-e="${e}"><rect x="${x-24}" y="${y-24}" width="${s+48}" height="${s+48}" fill="transparent"/><use href="#${E[e].ic}" x="${x}" y="${y}" width="${s}" height="${s}" transform="rotate(${r} ${x+s/2} ${y+s/2})"/><path class="tw" d="M${x+s-8} ${y-14} l7 16 16 7 -16 7 -7 16 -7 -16 -16 -7 16 -7z" fill="#FFE27A" stroke="#fff" stroke-width="3"/></g>`).join('');
   $('amap').classList.add('hide'); $('aroom').classList.add('on'); $('aname').textContent=P[k].w; $('aname').classList.add('on');
   $('ascn').querySelectorAll('.hid').forEach(g=>g.onclick=e=>aGrab(g,e));
-  await wait(400); if(run!==aRun)return; await sayP(P[k].a); if(run!==aRun)return; aLock=false;
+  await wait(400); if(run!==aRun)return; await sayP(P[k].a); if(run!==aRun)return;
+  await wait(250); if(run!==aRun)return; aAskIn();
 }
 async function aGrab(g,ev){
-  if(aLock)return; aLock=true; ac(); const e=g.dataset.e, run=aRun; aFound[e]=1;
+  if(aLock)return; const e=g.dataset.e, run=aRun; ac();
+  if(e!==aT){ g.classList.remove('shake'); void g.getBoundingClientRect(); g.classList.add('shake'); aLock=true; await sayP('Tekrar dene.'); if(run===aRun)aLock=false; return; }
+  aLock=true; aFound[e]=1;
   const r=g.querySelector('use').getBoundingClientRect(), slot=$('aslots').children[ALLE.indexOf(e)], sr=slot.getBoundingClientRect();
   const f=document.createElement('div'); f.className='fly'; f.innerHTML=svgIcon(E[e].ic);
   Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'}); document.body.appendChild(f); g.remove();
@@ -1827,13 +1853,14 @@ async function aGrab(g,ev){
   const sp=sayP(E[e].a); await wait(850); f.remove(); slot.classList.add('got'); sfx.pop();
   await sp; if(run!==aRun||curScreen!=='av')return;
   if(ALLE.every(x=>aFound[x])){await wait(500);aLeave();await wait(500);award('av',200);return}
-  if(!$('ascn').querySelector('.hid')){await wait(500);aLeave();return}
-  aLock=false;
+  if(HIDE[aCur].some(h=>!aFound[h[0]])){await wait(400); if(run!==aRun)return; aAskIn(); return}
+  await wait(500); aLeave();
 }
-function aLeave(){aCur=null;$('aroom').classList.remove('on');$('aname').classList.remove('on');$('amap').classList.remove('hide');aMap();aLock=false}
+function aLeave(){aCur=null;aT=null;aShowQ(false);$('aroom').classList.remove('on');$('aname').classList.remove('on');$('amap').classList.remove('hide');aMap();aLock=false}
 $('aback').onclick=()=>{if(aLock)return;sfx.pop();hush();aLeave()};
+$('aspeak').onclick=()=>{ac();if(aT)sayP(AQ[aT])};
 function startAv(){
-  aRun++; aFound={}; aLock=false; $('aroom').classList.remove('on'); $('amap').classList.remove('hide');
+  aRun++; aFound={}; aT=null; aCur=null; aLock=false; $('aroom').classList.remove('on'); $('amap').classList.remove('hide'); aShowQ(false);
   $('aslots').innerHTML=ALLE.map(e=>`<span>${svgIcon(E[e].ic)}</span>`).join(''); aMap();
 }
 
