@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f5eb">
+<title>Çevrim İçi Türkçe ve Türk Kültürü Dersi</title>
+<link rel="stylesheet" href="kahraman/oyun.css">
+<script src="kahraman/oyun.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <img class="brand-logo" src="kitap/1.svg" alt="Kurum logosu" width="196" height="57">
+      <span>Çevrim İçi Türkçe ve Türk Kültürü Dersi</span>
+    </div>
+    <button id="sound" class="sound" type="button" aria-pressed="true">Ses açık</button>
+  </header>
+
+  <main class="game" aria-labelledby="title">
+    <div class="progress">
+      <span id="step">Okulda bir gün</span>
+      <ol id="stars" aria-label="Kazanılan yıldızlar"></ol>
+    </div>
+    <div id="stage" class="stage" data-scene="school">
+      <div id="set" class="set"></div>
+    </div>
+    <section class="brief" aria-labelledby="title">
+      <div class="copy">
+        <h1 id="title" tabindex="-1">Sınıfın Kahramanı Ol.</h1>
+        <p id="question">Emre’nin ziyaret ettiği okulda bir gün geçir. Dört görevi tamamla ve rozetini kazan.</p>
+        <button id="listen" class="listen" type="button" hidden>Dinle</button>
+      </div>
+      <div id="controls" class="controls">
+        <button class="primary" type="button" data-action="start">Oyuna başla <span aria-hidden="true">→</span></button>
+      </div>
+      <p id="feedback" class="feedback" role="status" aria-atomic="true"></p>
+    </section>
+  </main>
+  <footer>Emre Türkiye’de Okulda</footer>
+</div>
+<noscript>Oyunu açmak için tarayıcınızda JavaScript’i etkinleştirin.</noscript>
+</body>
+</html>

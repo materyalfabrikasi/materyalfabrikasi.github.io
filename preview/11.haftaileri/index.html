@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112e26">
+  <title>2050 – Geleceğin Okulu</title>
+  <link rel="stylesheet" href="2050/oyun.css">
+  <script src="2050/sorular.js" defer></script>
+  <script src="2050/oyun.js" defer></script>
+</head>
+<body>
+  <header class="shell top">
+    <a class="wordmark" href="index.html" aria-label="Geleceğin Okulu ana sayfa">
+      <img src="kitap/1.svg" alt="Kurum logosu" width="172" height="50">
+    </a>
+    <nav aria-label="Etkinlik bağlantıları">
+      <a href="kitap/index.html">Kitap</a>
+      <button id="sound" type="button" aria-pressed="true"><span aria-hidden="true">♪</span> <span id="sound-label">Ses açık</span></button>
+    </nav>
+  </header>
+  <main class="shell">
+    <section id="intro" class="hero">
+      <div class="hero-copy">
+        <p class="kicker">TÜRKİYE <span>•</span> 2050</p>
+        <h1>Geleceğin<br><em>Okulu</em></h1>
+        <p>Sen artık 2050 yılında Türkiye’de bir okulun müdürüsün! Okulunda yapay zekâ ve robotlar kullanılıyor. Hem teknolojinin imkânlarından yararlanmalı hem de okulunun kültürel değerlerini korumalısın.</p>
+        <button class="primary" id="start" type="button">Oyuna başla <span aria-hidden="true">→</span></button>
+        <small>3 karar · Her seçimde nedenini sesli açıkla.</small>
+      </div>
+      <img class="hero-art" src="2050/gorseller/okul.jpg" alt="Geleceğin okulunun bahçesinde bir öğretmen, öğrenciler ve küçük bir robot">
+    </section>
+
+    <section id="play" class="play" hidden aria-labelledby="question-title">
+      <aside class="scene">
+        <img id="scene-image" alt="">
+        <div class="scene-copy">
+          <p id="progress-copy" class="kicker"></p>
+          <progress id="progress" value="0" max="3" aria-label="Tamamlanan kararlar"></progress>
+        </div>
+      </aside>
+      <article class="decision">
+        <h1 id="question-title" tabindex="-1"></h1>
+        <div class="prompt-row">
+          <p id="prompt"></p>
+          <span id="prompt-audio" class="prompt-audio"></span>
+        </div>
+        <p id="audio-status" class="audio-status" role="status" hidden></p>
+        <form id="decision-form">
+          <fieldset id="choices"><legend>Kararın ne olur?</legend><div id="options"></div></fieldset>
+          <p class="spoken-instruction">Bu seçeneği neden seçtin? Fikrini kendi cümlelerinle sesli açıkla.</p>
+          <p id="validation" role="status" hidden>Devam etmek için bir seçenek seç.</p>
+          <button class="primary" id="confirm" type="submit">Açıkladım, devam et <span aria-hidden="true">→</span></button>
+        </form>
+      </article>
+    </section>
+
+    <section id="results" class="results" hidden aria-labelledby="results-title">
+      <div class="results-header">
+        <div>
+          <p class="kicker">3 KARAR TAMAMLANDI</p>
+          <h1 id="results-title" tabindex="-1">Kararlarını tamamladın</h1>
+          <p>Kitaba geçmeden önce seçimlerini gözden geçirebilirsin.</p>
+        </div>
+        <a class="primary" href="kitap/index.html#gelecegin-okulu" id="open-book">Kitabı aç <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="auto-open" id="book-notice">Kitap 15 saniye sonra açılacak. <button id="stay" type="button" class="text-button">Bu ekranda kal</button></p>
+      <details><summary>Kararlarımı göster</summary><ol id="history"></ol></details>
+      <button id="restart" class="text-button" type="button">Yeniden oyna</button>
+    </section>
+  </main>
+</body>
+</html>

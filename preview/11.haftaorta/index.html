@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174c40">
+  <title>Benim Okulum, Elif’in Okulu</title>
+  <link rel="stylesheet" href="oyun.css">
+  <script src="oyun.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <img src="kitap/1.svg" alt="Ülkem Yanımda" width="156" height="54">
+      <p>11. hafta · Temel</p>
+    </header>
+    <main>
+      <section id="intro" class="card intro" aria-labelledby="title">
+        <div class="intro-copy">
+          <h1 id="title">Benim Okulum,<br>Elif’in Okulu</h1>
+          <p>Elif’in Türkiye’deki okuluna bak. Soruları dinle ve kendi okulunu sesli anlat.</p>
+          <button id="start" class="primary" type="button">Oyuna başla</button>
+        </div>
+        <div class="intro-art artwork" role="img" aria-label="Okul bahçesinde Elif ip atlıyor, arkadaşları top oynuyor."></div>
+      </section>
+
+      <section id="game" hidden aria-labelledby="game-title">
+        <div class="progress-line">
+          <h1 id="game-title">Benim Okulum, Elif’in Okulu</h1>
+          <div class="progress">
+            <span id="position"></span>
+            <progress id="steps" value="1" max="4" aria-label="Soru ilerlemesi"></progress>
+          </div>
+        </div>
+        <div class="split">
+          <section class="card elif" aria-labelledby="elif-title">
+            <h2 id="elif-title">Elif’in Okulu <span>Türkiye</span></h2>
+            <div class="artwork" id="scene" role="img"></div>
+            <p id="example" class="example"></p>
+          </section>
+
+          <section class="card own" aria-labelledby="own-title">
+            <h2 id="own-title">Benim Okulum</h2>
+            <div class="question-panel">
+              <div class="talk-icon" aria-hidden="true">“</div>
+              <h3 id="question" tabindex="-1"></h3>
+              <button id="listen" class="secondary" type="button" aria-label="Soruyu dinle">Dinle</button>
+              <p class="speak">Cevabını sesli söyle.</p>
+              <p class="support" id="support"></p>
+              <div class="actions">
+                <button id="back" class="secondary" type="button" hidden>Önceki soru</button>
+                <button id="advance" class="primary" type="button">Cevabımı söyledim</button>
+              </div>
+              <p id="audio-status" class="audio-status" role="status" hidden>Bu sorunun sesi şu anda oynatılamıyor.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="finish" class="card finish" aria-labelledby="finish-title" hidden>
+        <img class="cover" src="kitap/kapak.png" alt="Emre Türkiye’de Okulda kitabının kapağı">
+        <div>
+          <h1 id="finish-title" tabindex="-1">Etkinliği tamamladın!</h1>
+          <p>Şimdi <strong>Emre Türkiye’de Okulda</strong> kitabını okuyup dinleyebilirsin.</p>
+          <div class="actions">
+            <a id="book" class="primary" href="kitap/index.html">Kitabı aç</a>
+            <button id="again" class="secondary" type="button">Yeniden oyna</button>
+          </div>
+          <p id="countdown">Kitap 5 saniye içinde açılacak.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <audio id="narration" preload="none"></audio>
+  <script id="activity-data" type="application/json">
+    {
+      "scenes": [
+        {
+          "question": "Senin okulunda sınıf başkanı var mı?",
+          "example": "Elif’in sınıfında öğrenciler sınıf başkanını seçiyor.",
+          "support": "Benim okulumda sınıf başkanı var. / Benim okulumda sınıf başkanı yok.",
+          "alt": "Öğrenciler sınıf başkanını seçmek için ellerini kaldırıyor."
+        },
+        {
+          "question": "Öğretmen gelince ayağa kalkıyor musunuz?",
+          "example": "Öğretmen sınıfa girince Elif ve arkadaşları ayağa kalkıyor.",
+          "support": "Evet, ayağa kalkıyoruz. / Hayır, ayağa kalkmıyoruz.",
+          "alt": "Öğretmen kapıdan girerken Elif ve arkadaşları sıralarının yanında ayakta duruyor."
+        },
+        {
+          "question": "Senin okulunda nöbetçi öğrenci var mı?",
+          "example": "Elif bugün nöbetçi öğrenci. Sınıfın tahtasını siliyor.",
+          "support": "Benim okulumda nöbetçi öğrenci var. / Benim okulumda nöbetçi öğrenci yok.",
+          "alt": "Elif, sınıfta yeşil tahtayı tahta silgisiyle siliyor."
+        },
+        {
+          "question": "Teneffüste hangi oyunları oynuyorsunuz?",
+          "example": "Elif’in okulunda çocuklar teneffüste ip atlıyor, top oynuyor.",
+          "support": "Teneffüste arkadaşlarımla … oynuyorum. / Teneffüste … oynuyoruz.",
+          "alt": "Okul bahçesinde çocuklar ip atlıyor ve top oynuyor."
+        }
+      ]
+    }
+  </script>
+</body>
+</html>
