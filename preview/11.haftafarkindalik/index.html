@@ -546,8 +546,9 @@ body::after{background:#E7E2FF!important}
 #kkite{animation:kidle 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
 @keyframes kidle{50%{transform:rotate(-4deg)}}
 .kcl{animation:kcl 14s linear infinite alternate}@keyframes kcl{to{transform:translateX(60px)}}
-.sonkite{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-6px 0 4px}
-.sonkite svg{width:420px;height:139px}
+.sonrow{display:flex;align-items:center;justify-content:center;gap:26px}
+.sonkite{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sonkite svg{width:360px;height:119px}
 .sonkite b{font-size:24px;font-weight:800;color:#2E4A7D;background:#E3F2FD;border-radius:999px;padding:2px 18px}
 @keyframes swing{25%{transform:rotate(2.5deg)}75%{transform:rotate(-2.5deg)}}
 .sroom{position:absolute;inset:0;width:100%;height:100%}
@@ -1272,9 +1273,9 @@ function blockSvg(c,s){const k=COL[c]; // düz (2 boyutlu) şekil kartı
   return `<rect x="7" y="7" width="86" height="86" rx="6" fill="${k.c}" stroke="${k.d}" stroke-width="4"/><path d="M18 20 H46" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/>`;}
 
 /* ===== 1) UÇURTMA (kuyruğa şekil dizme) ===== */
-const KN=8; let kn=0, kRun=0, kLock=false, kHintT=null;
+const KN=6; let kn=0, kRun=0, kLock=false, kHintT=null;
 const KTYPES=[['kirmizi','daire'],['mavi','kare'],['sari','daire'],['kirmizi','kare'],['mavi','daire'],['sari','kare']];
-function kPos(i){const p=$('kstring'),L=p.getTotalLength(),pt=p.getPointAtLength(L*(0.1+0.86*i/(KN-1)));return pt}
+function kPos(i){const p=$('kstring'),L=p.getTotalLength(),pt=p.getPointAtLength(L*(0.12+0.8*i/(KN-1)));return pt}
 function kHint(){clearTimeout(kHintT);document.querySelectorAll('#ktray .hint').forEach(e=>e.classList.remove('hint'));const run=kRun;
   kHintT=setTimeout(()=>{if(run!==kRun||curScreen!=='kolye'||kn>=KN)return;const b=document.querySelectorAll('#ktray .kb');b[Math.floor(Math.random()*b.length)].classList.add('hint')},6000)}
 function startKolye(){
@@ -1366,7 +1367,7 @@ function RESET(){}
 
 /* ===== Kişiselleştirme: son ekranda çocuğun kendi uçurtması ===== */
 START.son=()=>{startSon(); kName(AD);
-  let f=$('sonKite'); if(!f){f=document.createElement('div');f.id='sonKite';f.className='sonkite';const m=document.querySelector('#son .medal');m.parentNode.insertBefore(f,m.nextSibling)}
+  let f=$('sonKite'); if(!f){f=document.createElement('div');f.id='sonKite';f.className='sonkite';const m=document.querySelector('#son .medal'),row=document.createElement('div');row.className='sonrow';m.parentNode.insertBefore(row,m);row.appendChild(m);row.appendChild(f)}
   if(!kn){f.innerHTML='';f.style.display='none';return} f.style.display='';
   f.innerHTML=`<svg viewBox="80 10 1000 330">${$('kkite').outerHTML.replace('id="kkite"','')}${$('kstring').outerHTML.replace('id="kstring"','')}${$('kbeads').innerHTML}</svg><b>${AD?iyelik(AD)+' uçurtması':'Senin uçurtman'}</b>`;
 };

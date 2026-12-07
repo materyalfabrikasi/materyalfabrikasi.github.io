@@ -1100,7 +1100,7 @@ body::after{background:#E7E2FF!important}
 <div id="wipe"></div>
 
 <script>
-const CLIPS=new Set(["aferin", "ayni-renkteki-sepete-koy", "bes", "bes-silgi", "bir", "bir-tahta", "bu-kalem", "bu-kitap", "bu-ne", "bu-silgi", "bu-sira", "bu-tahta", "dokun-ve-dinle", "dort", "dort-kalem", "harika", "haydi-esyalari-bulalim", "haydi-sayalim", "iki", "iki-sira", "kac-tane", "kirmizi-kalem", "kirmizi-kitap", "mavi-kalem", "mavi-silgi", "ne-renk", "sari-kitap", "sari-silgi", "tekrar-dene", "uc", "uc-kitap"]);
+const CLIPS=new Set(["aferin", "ayni-renkteki-sepete-koy", "bes", "bes-silgi-var", "bir", "bir-tahta-var", "bu-kalem", "bu-kitap", "bu-ne", "bu-silgi", "bu-sira", "bu-tahta", "dokun-ve-dinle", "dort", "dort-kalem-var", "harika", "haydi-esyalari-bulalim", "haydi-sayalim", "iki", "iki-sira-var", "kac-kalem-var", "kac-kitap-var", "kac-silgi-var", "kac-sira-var", "kac-tahta-var", "kirmizi-kalem", "kirmizi-kitap", "mavi-kalem", "mavi-silgi", "ne-renk", "sari-kitap", "sari-silgi", "tekrar-dene", "uc", "uc-kitap-var"]);
 window.NOVIDEO=true;
 const ACTS=['golge','perde','sepet','kart'];
 const TITLE={golge:'El Feneri',perde:'Perdeyi Aç',sepet:'Renk Sepetleri',kart:'Eşini Bul'};
@@ -1328,7 +1328,7 @@ async function startGolge(){gRun++;gFound=0;gLock=true;const run=gRun;prog('gpro
   await introP; if(run!==gRun||curScreen!=='golge')return; gLock=false; fIdle()}
 
 /* ===== 2) PERDEYİ AÇ – "Kaç tane?" ===== */
-const PR=[{k:'sira',n:2,a:'İki sıra.',c:null},{k:'kitap',n:3,a:'Üç kitap.',c:[RC.kirmizi,RC.mavi,RC.sari]},{k:'tahta',n:1,a:'Bir tahta.',c:null},{k:'silgi',n:5,a:'Beş silgi.',c:[RC.sari,RC.mavi,RC.kirmizi,RC.sari,RC.mavi]},{k:'kalem',n:4,a:'Dört kalem.',c:[RC.mavi,RC.kirmizi,RC.sari,RC.mavi]}];
+const PR=[{k:'sira',n:2,q:'Kaç sıra var?',a:'İki sıra var.',c:null},{k:'kitap',n:3,q:'Kaç kitap var?',a:'Üç kitap var.',c:[RC.kirmizi,RC.mavi,RC.sari]},{k:'tahta',n:1,q:'Kaç tahta var?',a:'Bir tahta var.',c:null},{k:'silgi',n:5,q:'Kaç silgi var?',a:'Beş silgi var.',c:[RC.sari,RC.mavi,RC.kirmizi,RC.sari,RC.mavi]},{k:'kalem',n:4,q:'Kaç kalem var?',a:'Dört kalem var.',c:[RC.mavi,RC.kirmizi,RC.sari,RC.mavi]}];
 const NW=['','bir','iki','üç','dört','beş'];
 let pi=0,pRun=0,pLock=true,pOpen=false,pMiss=0;
 function pDots(n){return `<span class="pdots">${Array.from({length:n},()=>'<i></i>').join('')}</span>`}
@@ -1344,8 +1344,8 @@ function pSet(){
 $('ptap').onclick=async()=>{
   if(pLock||pOpen||curScreen!=='perde')return; ac(); pOpen=true; pLock=true; const run=pRun;
   $('pstage').classList.remove('hint'); $('pstage').classList.add('open'); sfx.whoop(); setTimeout(()=>sfx.chime&&sfx.chime(),700);
-  await wait(900); if(run!==pRun)return; $('ptext').textContent='Kaç tane?'; $('pnums').classList.add('on');
-  await sayP('Kaç tane?'); if(run!==pRun)return; pLock=false;
+  await wait(900); if(run!==pRun)return; $('ptext').textContent=PR[pi].q; $('pnums').classList.add('on');
+  await sayP(PR[pi].q); if(run!==pRun)return; pLock=false;
 };
 async function pPick(b){
   if(pLock||!pOpen||curScreen!=='perde')return; ac(); const run=pRun,r=PR[pi];
