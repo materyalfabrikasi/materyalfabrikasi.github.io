@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ff">
+  <title>Harf Avcısı · 12. Hafta</title>
+  <link rel="stylesheet" href="oyun.css">
+  <script defer src="oyun.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="identity">
+        <img class="identity-logo" src="kitap/1.svg" width="196" height="57" alt="Kurum logosu">
+        <strong>Ben ve Okulum</strong>
+      </div>
+      <div class="tools" role="group" aria-label="Oyun ayarları">
+        <button class="tool" id="motion" type="button" aria-pressed="true">Hareket <span aria-hidden="true">açık</span></button>
+        <button class="tool" id="sound" type="button" aria-pressed="true">Ses <span aria-hidden="true">açık</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1 tabindex="-1">Harf <span>Avcısı</span></h1>
+        <p id="instruction">Görsele bak, harfleri sırayla seç ve kelimeyi yaz.</p>
+      </div>
+      <div class="progress-card" id="progress-card">
+        <div class="progress-label"><strong>Kelime</strong><span id="progress-count">1 / 6</span></div>
+        <div class="segments" id="segments" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="game" id="game">
+      <figure class="visual-card">
+        <figcaption>Görsel ipucu</figcaption>
+        <div class="photo-frame"><img id="clue" src="gorseller/zil.jpg" width="800" height="533" alt="Duvardaki yuvarlak kırmızı ses aygıtı"></div>
+      </figure>
+
+      <section class="play-card" aria-labelledby="activity">
+        <h2 id="activity" tabindex="-1">Kelimeyi oluştur</h2>
+        <div id="writing">
+          <div class="slots" id="slots" role="group" aria-label="Seçtiğin harfler"></div>
+          <p class="pool-label" id="pool-label">Harf havuzu</p>
+          <div class="pool" id="pool" role="group" aria-labelledby="pool-label"></div>
+        </div>
+        <p class="feedback" id="feedback" role="status"></p>
+        <div class="actions">
+          <div class="edit-actions">
+            <button class="secondary" id="undo" type="button" disabled>Son harfi sil</button>
+            <button class="secondary" id="clear" type="button" disabled>Temizle</button>
+          </div>
+          <div class="advance-actions">
+            <button class="primary" id="check" type="button" disabled>Kontrol et</button>
+            <button class="secondary" id="next" type="button">İleri <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="results" id="results" aria-labelledby="result-title" hidden>
+      <h2 id="result-title" tabindex="-1">Av tamamlandı!</h2>
+      <dl class="scores">
+        <div><dt>İlk denemede doğru</dt><dd id="writing-score"></dd></div>
+        <div><dt>Atlanan kelime</dt><dd id="skipped-count"></dd></div>
+      </dl>
+      <p>Kitap birazdan açılacak.</p>
+      <a class="primary" id="open-book" href="kitap/index.html#harf-avcisi">Kitabı aç <span aria-hidden="true">→</span></a>
+    </section>
+
+    <div class="below-game">
+      <p id="keyboard-hint">Harfleri seçebilir veya klavyeyle yazabilirsin.</p>
+      <div class="end-tools">
+        <button class="reset" id="fullscreen" type="button" hidden>Tam ekran</button>
+        <button class="reset" id="restart" type="button"><span aria-hidden="true">↻</span> Yeniden başlat</button>
+      </div>
+    </div>
+    <noscript>Bu oyunu oynamak için tarayıcında JavaScript’i aç.</noscript>
+  </main>
+</body>
+</html>

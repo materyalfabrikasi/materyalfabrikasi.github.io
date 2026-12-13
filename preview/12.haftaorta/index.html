@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ff">
+  <title>Kural Dedektifi · Ben ve Okulum</title>
+  <link rel="stylesheet" href="oyun.css">
+  <link rel="stylesheet" href="ekran.css">
+  <script src="sayfa-cevir.js" defer></script>
+  <script src="sinif.js" defer></script>
+  <script src="konfeti.js" defer></script>
+  <script src="okuyucu.js" defer></script>
+  <script src="oyun.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="lupe" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.25"/><path d="m15 15 5 5M8 10.5c0-1.4 1.1-2.5 2.5-2.5"/></symbol>
+    <symbol id="sound-on" viewBox="0 0 24 24"><path d="M10.5 5 5 9H2v6h3l5.5 4zM15 9c2 1.5 2 4.5 0 6m3-9c4 3 4 9 0 12"/></symbol>
+    <symbol id="sound-off" viewBox="0 0 24 24"><path d="M10.5 5 5 9H2v6h3l5.5 4zM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="book-icon" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></symbol>
+    <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="repeat" viewBox="0 0 24 24"><path d="M5 9a8 8 0 1 1 0 6M5 4v5h5"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <img src="kitap/1.svg" width="183" height="53" alt="Kurum logosu">
+        <span class="unit">Ben ve Okulum</span>
+      </div>
+      <nav class="screen-nav" aria-label="Etkinlik bölümleri">
+        <button type="button" id="show-game" aria-controls="game-screen" aria-pressed="true"><svg aria-hidden="true"><use href="#lupe"/></svg> Oyun</button>
+        <button type="button" id="show-book" aria-controls="book-screen" aria-pressed="false"><svg aria-hidden="true"><use href="#book-icon"/></svg> Kitap</button>
+      </nav>
+      <div class="game-tools" id="game-tools">
+        <button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Oyun sesi"><svg aria-hidden="true"><use href="#sound-on"/></svg><span>Ses açık</span></button>
+        <button class="sound restart" id="restart" type="button" aria-label="Yeniden başlat" title="Yeniden başlat"><svg aria-hidden="true"><use href="#repeat"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap stage-shell">
+    <section class="game-screen" id="game-screen" aria-labelledby="game-name">
+      <div class="intro">
+        <div>
+          <h1 id="game-name" tabindex="-1">Kural <em>Dedektifi</em><svg aria-hidden="true" class="title-icon"><use href="#lupe"/></svg></h1>
+          <p>Sınıftaki büyüteçleri seç, yanlış davranışları bul ve düzelt.</p>
+        </div>
+        <div class="collection">
+          <div class="collection-label"><strong>Büyüteçlerin</strong><span id="score" aria-live="polite">0 / 6</span></div>
+          <div id="tokens" class="tokens" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="game" id="game">
+        <section class="scene-card" aria-labelledby="scene-heading">
+          <div class="scene-head">
+            <h2 id="scene-heading">Sınıf sahnesi</h2>
+            <span class="scene-key" id="scene-key"><i></i> İncelenecek ipucu</span>
+            <button type="button" class="map-back" id="map-back" hidden><svg aria-hidden="true"><use href="#arrow"/></svg> Sınıfa dön</button>
+          </div>
+          <div class="scene-space"><div id="scene" class="scene">
+            <img id="classroom" src="gorseller/sinif.webp" width="1536" height="1024" alt="Arkadan görünen sınıfta öğrenciler tahtaya dönük sıralarda oturuyor. Öğretmen sınıfa giriyor.">
+            <div id="pins" class="pins" role="group" aria-label="Sınıftaki ipuçları"></div>
+            <div id="action-scene" class="action-scene" role="img" aria-label="" hidden>
+              <div class="action-frame"></div>
+              <div class="action-frame"></div>
+              <div class="action-frame"></div>
+              <div class="action-frame"></div>
+            </div>
+          </div></div>
+          <div id="scene-controls" class="scene-controls" role="group" aria-label="Düzeltme sahnesi" hidden>
+            <div class="scene-compare">
+              <button type="button" id="scene-before" aria-pressed="false">Önce</button>
+              <button type="button" id="scene-after" aria-pressed="true">Sonra</button>
+            </div>
+            <button type="button" class="scene-replay" id="scene-replay"><svg aria-hidden="true"><use href="#repeat"/></svg> Yeniden izle</button>
+          </div>
+        </section>
+
+        <section class="case-card" aria-labelledby="case-title">
+          <p id="case-label" class="case-label">Kural Dedektifi</p>
+          <h2 id="case-title" tabindex="-1">Bir ipucu seç</h2>
+          <p id="case-question" class="case-question">Sınıftaki numaralı büyüteçlerden birine dokun.</p>
+          <div class="case-art" id="case-art" aria-hidden="true"><svg><use href="#lupe"/></svg></div>
+          <div id="answers" class="answers" role="group" aria-labelledby="case-question"></div>
+          <p class="feedback" id="feedback" role="status" aria-atomic="true"></p>
+          <button class="primary advance" id="advance" type="button">İlk ipucunu incele <svg><use href="#arrow"/></svg></button>
+        </section>
+      </div>
+
+      <section class="reflection game-summary" id="reflection" aria-labelledby="reflection-title" hidden>
+        <div class="reflection-intro">
+          <div class="reflection-icon"><svg><use href="#lupe"/></svg></div>
+          <div><h2 id="reflection-title" tabindex="-1">Senin okulunda da var mı?</h2><p>Her kuralın senin okulunda uygulanıp uygulanmadığını işaretle.</p></div>
+        </div>
+        <form id="school-form">
+          <div id="school-rules" class="school-rules"></div>
+          <div class="form-end">
+            <p id="school-feedback" class="school-feedback" role="status"></p>
+            <button class="primary" type="submit">Bitir ve kitaba geç <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="completion game-summary" id="completion" aria-labelledby="completion-title" hidden>
+        <div class="book-medallion"><svg><use href="#book-icon"/></svg></div>
+        <h2 id="completion-title" tabindex="-1">Görev tamamlandı!</h2>
+        <p>Altı büyüteci de topladın. Şimdi Emre ile Türkiye’de bir okul gününe katıl.</p>
+        <button type="button" class="primary" id="open-book">Kitabı aç <svg><use href="#arrow"/></svg></button>
+      </section>
+
+    </section>
+
+    <section class="book-screen" id="book-screen" aria-labelledby="book-title" hidden>
+      <header class="reader-heading">
+        <h2 id="book-title" tabindex="-1">Emre Türkiye’de Okulda</h2>
+        <p id="reader-status" role="status">Kapak</p>
+      </header>
+      <div class="reader-stage">
+        <button type="button" class="reader-button reader-prev" id="reader-prev" aria-label="Önceki sayfa"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <div class="reader-space"><div class="reader-book" id="reader-book"></div></div>
+        <button type="button" class="reader-button reader-next" id="reader-next" aria-label="Sonraki sayfa"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <div class="reader-tools" role="group" aria-label="Kitap araçları">
+        <button type="button" id="reader-audio" class="reader-button"><svg aria-hidden="true"><use href="#sound-on"/></svg><span>Dinle</span></button>
+        <label class="page-chooser">Sayfa <select id="reader-page" aria-label="Kitap sayfası"></select></label>
+        <button type="button" id="reader-zoom" class="reader-button"><svg aria-hidden="true"><use href="#lupe"/></svg> Büyüt</button>
+      </div>
+      <audio id="reader-narration" preload="none" playsinline></audio>
+    </section>
+    <noscript>Oyun ve kitabı açmak için tarayıcında JavaScript’i etkinleştir.</noscript>
+  </main>
+
+  <dialog id="reader-enlarge" class="reader-enlarge" aria-labelledby="reader-enlarge-title">
+    <div class="reader-dialog-top">
+      <h2 id="reader-enlarge-title">Sayfayı büyüt</h2>
+      <label class="page-chooser" id="reader-zoom-options">
+        <select id="reader-zoom-part" aria-label="Büyütülecek bölüm">
+          <option value="full">Tam sayfa</option>
+          <option value="left">Sol yarı</option>
+          <option value="right">Sağ yarı</option>
+        </select>
+      </label>
+      <button type="button" id="reader-zoom-close" class="reader-button" aria-label="Kapat"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
+    </div>
+    <div class="reader-zoom-image"><div class="reader-zoom-sheet" id="reader-zoom-sheet"><img id="reader-full-page" alt=""></div></div>
+  </dialog>
+  <dialog id="reading-check" aria-labelledby="check-title" aria-describedby="check-response">
+    <p class="check-label">Konuşma molası · 4. sayfadan sonra</p>
+    <h2 id="check-title" tabindex="-1">Kendi okulunla Elif’in okulu arasında hangi benzerlikleri veya farklılıkları görüyorsun?</h2>
+    <div class="check-response" id="check-response">
+      <p><strong>Bir benzerliği veya bir farkı sesli söyle.</strong></p>
+      <p>Okul kurallarını, dersleri veya teneffüsleri düşünebilirsin.</p>
+    </div>
+    <div class="check-actions">
+      <button id="check-back" type="button">4. sayfaya dön</button>
+      <button id="check-continue" type="button">Söyledim, devam et</button>
+    </div>
+  </dialog>
+</body>
+</html>

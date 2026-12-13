@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#143c33">
+  <meta name="description" content="Üç görevi tamamla, kültür kartlarını topla ve Uluslararası Kültür Elçisi ol.">
+  <title>Kültür Elçisi · İki Ülke, Bir Sınıf</title>
+  <link rel="stylesheet" href="kultur-elcisi/oyun.css">
+  <script defer src="kultur-elcisi/oyun.js"></script>
+</head>
+<body>
+  <a class="skip" href="#oyun">Oyuna geç</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="identity">
+        <img class="logo" src="kultur-elcisi/gorseller/1.svg" alt="Kurum logosu" width="142" height="42">
+        <span class="lesson">Çevrim içi Türkçe ve Türk Kültürü dersi</span>
+      </div>
+      <button class="quiet sound-toggle" id="ses" type="button" aria-pressed="true"></button>
+    </div>
+  </header>
+  <main class="wrap" id="oyun" tabindex="-1">
+    <div class="game-bar">
+      <div class="game-name"><span id="game-icon" aria-hidden="true"></span> Kültür Elçisi</div>
+      <div class="progress" id="progress-text" aria-live="polite">0 / 3 kart</div>
+    </div>
+    <div id="sahne-alani"><div id="sahne"></div></div>
+    <section class="collection" aria-labelledby="dosya-baslik">
+      <h2 id="dosya-baslik" class="sr-only">Görev ilerlemesi</h2>
+      <ol class="collection-grid" id="kartlar"></ol>
+    </section>
+  </main>
+  <footer class="wrap bottom">Farklı okullar, ortak değerler!</footer>
+  <dialog id="kart-penceresi" aria-labelledby="kart-baslik">
+    <div id="kart-icerik"></div>
+    <form method="dialog"><button class="button primary" autofocus>Kapat</button></form>
+  </dialog>
+  <noscript><p class="wrap">Görevleri açmak için tarayıcı ayarlarından JavaScript’i etkinleştir.</p></noscript>
+</body>
+</html>

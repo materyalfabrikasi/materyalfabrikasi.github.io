@@ -367,24 +367,6 @@
             margin-bottom: 2rem;
         }
 
-        .material-stats {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem 1.2rem;
-            padding: 0.8rem 0;
-            margin-bottom: 0.8rem;
-            border-top: 1px solid #e2e8f0;
-            color: #475569;
-            font-size: 0.85rem;
-        }
-
-        .stats-status {
-            color: #64748b;
-            font-size: 0.85rem;
-            line-height: 1.6;
-            margin-bottom: 1.5rem;
-        }
-
         .card-actions {
             display: flex;
             gap: 1rem;
@@ -628,7 +610,6 @@
         </div>
 
         <div class="results-count" id="resultsCount"></div>
-        <p class="stats-status" id="statsStatus" role="status">Materyal istatistikleri yükleniyor…</p>
 
         <div class="materials-grid" id="materialsGrid"></div>
         <div class="no-results" id="noResults" style="display: none;">
@@ -1505,7 +1486,7 @@
                 scormPath: "scorm/10.haftaileri.zip",
                 previewUrl: "preview/10.haftaileri/index.html",
                 sunumPath: "pptx/ileri5.pptx"
-            }, , {
+            }, {
                 id: 67,
                 name: "Türkçenin sesi, sınıfımızın neşesi!",
                 description: "Öğrenci, temel şekil ve renkleri gösterir.",
@@ -1583,49 +1564,88 @@
                 scormPath: "scorm/11.haftaileri.zip",
                 previewUrl: "preview/11.haftaileri/index.html",
                 sunumPath: "pptx/ileri6.pptx"
+            }, {
+                id: 73,
+                name: "Sınıfımız küçük, Türkçemiz büyük!",
+                description: "Öğrenci, temel şekil ve renkleri gösterir.",
+                icon: "materyal.png",
+                tema: "Okulum! Benim İkinci Evim!",
+                yas: "Tohum",
+                seviye: "FARKINDALIK",
+                beceri: "Sözlü Beceriler (Dinleme-Konuşma)",
+                planlanan_tarih: "14 Aralık - 20 Aralık",
+                scormPath: "scorm/12.haftafarkindalik.zip",
+                previewUrl: "preview/12.haftafarkindalik/index.html",
+                pdfUrl: "pptx/12.haftafarkindalik.pdf"
+            }, {
+                id: 74,
+                name: "Sınıfımız küçük, Türkçemiz büyük!",
+                description: "Öğrenci, temel sınıf eşyalarını adlandırır, renk ve sayılarını belirtir.",
+                icon: "materyal.png",
+                tema: "Okulum! Benim İkinci Evim!",
+                yas: "Tohum",
+                seviye: "HAZIRLIK",
+                beceri: "Sözlü Beceriler (Dinleme-Konuşma)",
+                planlanan_tarih: "14 Aralık - 20 Aralık",
+                scormPath: "scorm/12.haftahazirlik.zip",
+                previewUrl: "preview/12.haftahazirlik/index.html",
+                pdfUrl: "pptx/12.haftahazirlik.pdf"
+            }, {
+                id: 75,
+                name: "Sınıfımız küçük, Türkçemiz büyük!",
+                description: "Öğrenci, görseldeki sınıf eşyasının adını yazmak için harfleri doğru sırayla kullanır.",
+                icon: "materyal.png",
+                tema: "Okulum! Benim İkinci Evim!",
+                yas: "Filiz,Fidan,Çınar",
+                seviye: "BAŞLANGIÇ",
+                beceri: "Yazılı Beceriler (Okuma-Yazma)",
+                planlanan_tarih: "14 Aralık - 20 Aralık",
+                scormPath: "scorm/12.haftabaslangic.zip",
+                previewUrl: "preview/12.haftabaslangic/index.html",
+                sunumPath: "pptx/baslangic6.pptx"
+            }, {
+                id: 76,
+                name: "Sınıfımız küçük, Türkçemiz büyük!",
+                description: "Öğrenci, sınıf kurallarına uymanın önemini neden-sonuç cümleleriyle açıklar.",
+                icon: "materyal.png",
+                tema: "Okulum! Benim İkinci Evim!",
+                yas: "Filiz,Fidan,Çınar",
+                seviye: "TEMEL",
+                beceri: "Yazılı Beceriler (Okuma-Yazma)",
+                planlanan_tarih: "14 Aralık - 20 Aralık",
+                scormPath: "scorm/12.haftatemel.zip",
+                previewUrl: "preview/12.haftatemel/index.html",
+                sunumPath: "pptx/temel6.pptx"
+            }, {
+                id: 77,
+                name: "Sınıfımız küçük, Türkçemiz büyük!",
+                description: "Öğrenci, kendi okulundaki kurallarla Elif’in okulundaki kuralları karşılaştırır.",
+                icon: "materyal.png",
+                tema: "Okulum! Benim İkinci Evim!",
+                yas: "Filiz,Fidan,Çınar",
+                seviye: "ORTA",
+                beceri: "Yazılı Beceriler (Okuma-Yazma)",
+                planlanan_tarih: "14 Aralık - 20 Aralık",
+                scormPath: "scorm/12.haftaorta.zip",
+                previewUrl: "preview/12.haftaorta/index.html",
+                sunumPath: "pptx/orta6.pptx"
+            }, {
+                id: 78,
+                name: "Sınıfımız küçük, Türkçemiz büyük!",
+                description: "Öğrenci, okul yaşamında demokrasi, saygı ve kültürel paylaşımı analiz eder.",
+                icon: "materyal.png",
+                tema: "Okulum! Benim İkinci Evim!",
+                yas: "Filiz,Fidan,Çınar",
+                seviye: "İLERİ",
+                beceri: "Yazılı Beceriler (Okuma-Yazma)",
+                planlanan_tarih: "14 Aralık - 20 Aralık",
+                scormPath: "scorm/12.haftaileri.zip",
+                previewUrl: "preview/12.haftaileri/index.html",
+                sunumPath: "pptx/ileri6.pptx"
             }
         ];
 
         let filteredMaterials = [...materials];
-        let publicStats = null;
-        const countFormatter = new Intl.NumberFormat('tr-TR');
-
-        function materialCount(id, field) {
-            const count = publicStats?.materials?.[String(id)]?.[field];
-            return Number.isSafeInteger(count) && count >= 0 ? countFormatter.format(count) : '—';
-        }
-
-        async function loadPublicStats() {
-            const status = document.getElementById('statsStatus');
-            try {
-                const response = await fetch('data/material-stats.json', {
-                    cache: 'no-cache', signal: AbortSignal.timeout(10000)
-                });
-                if (!response.ok) throw new Error('İstatistikler alınamadı.');
-                const snapshot = await response.json();
-                if (snapshot.version !== 1 || !snapshot.materials || Array.isArray(snapshot.materials)) {
-                    throw new Error('Geçersiz istatistik verisi.');
-                }
-                if (!snapshot.updatedAt) {
-                    status.textContent = 'Sayaçlar hazırlanıyor. İlk veriler alındığında sayılar burada görünecek.';
-                    return;
-                }
-                if (!Number.isFinite(Date.parse(snapshot.updatedAt)) || !/^\d{4}-\d{2}-\d{2}$/.test(snapshot.throughDate)) {
-                    throw new Error('Geçersiz istatistik tarihi.');
-                }
-                for (const counts of Object.values(snapshot.materials)) {
-                    if (!counts || !['previews', 'downloads'].every(key => Number.isSafeInteger(counts[key]) && counts[key] >= 0)) {
-                        throw new Error('Geçersiz sayaç değeri.');
-                    }
-                }
-                publicStats = snapshot;
-                const date = new Date(snapshot.throughDate + 'T12:00:00Z').toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul' });
-                status.textContent = date + ' tarihine kadar ölçülen toplamlar. Günlük güncellenir; son işlemler gecikmeli yansıyabilir. İndirme sayısı, indirme başlatma işlemlerini gösterir.';
-                renderMaterials(filteredMaterials);
-            } catch (error) {
-                status.textContent = 'İstatistikler şu anda görüntülenemiyor. Materyalleri kullanmaya devam edebilirsiniz.';
-            }
-        }
 
         // Custom event names keep these counts separate from automatic file_download events.
         function trackMaterialEvent(eventName, material, fileType, fileName) {
@@ -1748,10 +1768,6 @@
                         ${material.description}
                     </div>
                     
-                    <div class="material-stats" aria-label="Materyal kullanım sayıları">
-                        <span>👁️ <strong>${materialCount(material.id, 'previews')}</strong> önizleme</span>
-                        <span>📥 <strong>${materialCount(material.id, 'downloads')}</strong> indirme</span>
-                    </div>
                     <div class="card-actions">
                         <button onclick="generateAndDownloadSCORM('${material.name.replace(/'/g, "\\'")}', '${material.previewUrl}', ${material.id})" class="action-btn download-btn" style="font-family: inherit;">
                             📥 SCORM
@@ -1819,7 +1835,6 @@
         if (document.getElementById('tarihFilter')) document.getElementById('tarihFilter').addEventListener('change', filterMaterials);
 
         renderMaterials(materials);
-        loadPublicStats();
     </script>
 
 

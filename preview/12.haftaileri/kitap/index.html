@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153e4a">
+<title>Emre Türkiye’de Okulda · Dijital Kitap</title>
+<style>
+:root {color-scheme:light;--ink:#193d49;--green:#2b665d;--line:#dcded4;--paper:#faf7ef;font-family:"Avenir Next","Segoe UI",sans-serif}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;block-size:100vh;block-size:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);color:var(--ink);background:#f3eee3}
+button,input {font:inherit}
+button {cursor:pointer;color:inherit}
+button:disabled {opacity:.42;cursor:default}
+:where(button,a,input):focus-visible {outline:3px solid #986015;outline-offset:3px}
+svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,.tools,.tool,.status-line {display:flex;align-items:center;gap:8px}
+header {padding:7px clamp(10px,3vw,32px);justify-content:space-between;background:var(--paper);border-bottom:1px solid var(--line)}
+.brand-logo {display:block;width:clamp(83px,18vw,170px);height:auto}
+.tool,.arrow,.close,.narration-button {border:1px solid var(--line);border-radius:9px;background:#fffdf7;padding:6px 10px;font-weight:700;font-size:.84rem;min-height:36px}
+.tool {gap:5px;color:var(--ink);text-decoration:none}
+.game-tool,.comparison button {background:var(--green);color:white;border-color:var(--green)}
+main {min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:5px}
+.stage {display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);align-items:center;min-height:0;width:min(1600px,100%);margin:auto;height:100%;padding:1px clamp(3px,1vw,10px)}
+.book {
+ height:100%;width:100%;min-width:0;min-height:0;display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);
+ place-items:center;touch-action:pan-y;container-type:size;overflow:clip;padding:6px 9px 12px;
+}
+.paper {
+ --sheet-ratio:1.5;
+ position:relative;grid-area:1 / 1;width:min(100cqw,calc(100cqh * var(--sheet-ratio)));
+ aspect-ratio:var(--sheet-ratio);background:#fffcf3;border-radius:2px 5px 5px 2px;
+}
+#paper {
+ box-shadow:1px 2px #eae0cb,2px 3px #a38c69,3px 4px #f6ecd8,4px 5px #b8a27e,0 7px 15px #47392e45;
+}
+#paper::after,.turn-front::after {
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(90deg,#523a2c35,transparent 4%,transparent 98%,#76563f18);
+}
+.page-image {display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.page-turn {
+ --turn-angle:-119deg;--turn-edge:left center;--shade-direction:90deg;
+ z-index:1;perspective:1300px;pointer-events:none;background:transparent;
+ animation:turn-clear 580ms linear both;
+}
+.page-turn.backward {--turn-angle:119deg;--turn-edge:right center;--shade-direction:270deg}
+.turn-leaf,.turn-front,.turn-back {position:absolute;inset:0;border-radius:inherit}
+.turn-leaf {transform-origin:var(--turn-edge);transform-style:preserve-3d;animation:turn-leaf 580ms ease-in-out both}
+.turn-front,.turn-back {backface-visibility:hidden;box-shadow:2px 3px 8px #40342945}
+.turn-front {background:#fffcf3}
+.turn-front::after {
+ background:linear-gradient(var(--shade-direction),#56402c70,transparent 26%,transparent 76%,#9277564d);
+ animation:turn-shade 580ms ease-in-out both;
+}
+.turn-back {
+ transform:rotateY(180deg);
+ background:linear-gradient(var(--shade-direction),#e8dbc1,#fffcf1 52%,#e6d7b9);
+}
+@keyframes turn-leaf {
+ from {transform:rotateY(0)}
+ to {transform:rotateY(var(--turn-angle))}
+}
+@keyframes turn-shade {
+ 0% {opacity:.2}
+ 65%,100% {opacity:1}
+}
+@keyframes turn-clear {
+ 0%,80% {opacity:1}
+ 100% {opacity:0}
+}
+.arrow,.close {display:grid;place-items:center;padding:4px;width:clamp(29px,6vw,44px);height:clamp(34px,6vw,46px)}
+.arrow:hover:not(:disabled),.tool:hover:not(.game-tool) {background:#e8eee3}
+.game-tool:hover {background:#214b40}
+.reader-controls {width:min(820px,100%);margin-inline:auto;padding:1px 8px 5px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.reader-controls .arrow {height:36px;min-height:36px}
+.narration-controls {grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:8px}
+.narration-button {min-height:32px;padding:4px 10px;color:var(--green)}
+.narration-button:hover {background:#e8eee3}
+.narration-status {margin:0;font-size:.76rem}
+.status-line {justify-content:space-between;font-size:.83rem}
+#counter {white-space:nowrap}
+#progress {display:block;accent-color:var(--green);width:100%;margin:2px 0 0;height:17px}
+.end-note {text-align:center;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;max-width:95%}
+.end-note img {width:min(180px,60%);margin-bottom:5px}
+.end-note h2,.end-note p {margin:4px 0}
+dialog {color:var(--ink);background:var(--paper);padding:0;border:0;border-radius:14px;max-height:calc(100dvh - 16px)}
+dialog::backdrop {background:#102a36a6}
+.dialog-head {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line)}
+.dialog-head h2 {margin:0;font:clamp(17px,4vw,25px) Georgia,serif}
+.contents {width:min(720px,96vw)}
+.grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px}
+.thumb {background:#fffdf7;border:1px solid var(--line);border-radius:6px;padding:3px;font-size:.72rem}
+.thumb[aria-current=true] {border-color:var(--green);background:#e6eee2}
+.thumb img {display:block;width:100%;height:min(15dvh,110px);object-fit:contain;margin-bottom:3px}
+.zoom {width:98vw;max-width:none;height:96dvh}
+.zoom[open] {display:grid;grid-template-rows:auto minmax(0,1fr)}
+.zoom-area,.zoom-area img {width:100%;height:100%;min-height:0}
+.zoom-area img {display:block;object-fit:contain}
+.check-label {margin:0 0 5px;font-size:.8rem;font-weight:750;color:var(--green)}
+.comparison {width:min(680px,100%);padding:clamp(9px,3vw,25px);max-height:100%;overflow:auto;background:#fffcf3;border:1px solid #d4dacc;border-radius:14px}
+.comparison h2 {margin:0;font:700 clamp(1.22rem,4vw,2.25rem)/1.12 Georgia,serif}
+.comparison p {margin:7px 0 0;font-size:clamp(.82rem,2.6vw,1rem);line-height:1.38}
+.comparison button {margin-top:9px;border:1px solid var(--green);border-radius:8px;padding:8px 12px;font-size:.85rem;font-weight:750;min-height:36px}
+.comparison button:hover {background:#214b40}
+#confetti {position:fixed;z-index:8;inset:0;pointer-events:none;overflow:hidden}
+#confetti i {position:absolute;left:var(--left);top:75%;background:var(--color);width:var(--size);height:calc(var(--size) * .61);opacity:0;animation:burst var(--duration) var(--delay) ease-out forwards}
+@keyframes burst {
+ 0% {opacity:1;transform:translate(0,0) rotate(0)}
+ 39% {opacity:1;transform:translate(var(--rise-x),var(--rise-y)) rotate(var(--spin))}
+ 100% {opacity:0;transform:translate(var(--fall-x),30vh) rotate(calc(var(--spin) * 2))}
+}
+@media (prefers-reduced-motion:reduce) {#confetti,.page-turn {display:none}}
+@media(max-height:480px) {
+ .comparison {padding:7px 9px}
+ .comparison p {margin-block:4px}
+ .comparison button {margin-top:5px;min-height:29px;padding-block:4px}
+}
+#print-pages {display:none}
+@media(max-width:525px) {.tool:not(.game-tool) span{display:none}.tool{padding-inline:6px}.tools{gap:4px}.status-line{font-size:.74rem}}
+@media(max-height:420px) {header{padding-block:3px}.brand-logo{max-width:90px}.tool{min-height:29px;padding-block:3px}.reader-controls{padding-bottom:3px}main{gap:2px}}
+@media print {body {display:block;height:auto}header,main,dialog,#confetti{display:none!important}#print-pages{display:block}#print-pages img{width:100%;height:95vh;object-fit:contain;break-after:page}}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true"><defs><symbol id="book-icon" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol><symbol id="grid-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol><symbol id="zoom-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol><symbol id="full-icon" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol><symbol id="left-icon" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol><symbol id="right-icon" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol><symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol></defs></svg>
+<header><div class="brand"><img class="brand-logo" src="1.svg" alt="Kurum logosu"></div><nav class="tools" aria-label="Kitap araçları"><a class="tool game-tool" href="../index.html" title="Kültür Elçisi · İki Ülke, Bir Sınıf"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg><span>Oyun</span></a><button class="tool" id="contents-btn" title="Tüm sayfalar" aria-label="Tüm sayfaları göster"><svg><use href="#grid-icon"/></svg><span>Sayfalar</span></button><button class="tool" id="zoom-btn" title="Sayfayı büyüt" aria-label="Sayfayı büyüt"><svg><use href="#zoom-icon"/></svg><span>Büyüt</span></button><button class="tool" id="full-btn" title="Tam ekran" aria-label="Tam ekran"><svg><use href="#full-icon"/></svg><span>Tam ekran</span></button></nav></header>
+<main>
+<section class="stage" aria-label="Kitap okuyucu">
+ <div class="book" id="book">
+  <div id="paper" class="paper"><img id="page" class="page-image" alt="" draggable="false"></div>
+  <section class="comparison" id="comparison" aria-labelledby="comparison-title" hidden>
+   <p class="check-label">Kitap sonu etkinliği</p>
+   <h2 id="comparison-title" tabindex="-1">Okulunu karşılaştır</h2>
+   <p>Elif’in okulunda öğrenciler öğretmenlerini ayağa kalkarak selamlıyor.</p>
+   <p id="comparison-question"><strong>Senin okulunda öğretmenler nasıl selamlanıyor?</strong></p>
+   <p>Yanıtını sözlü olarak paylaş.</p>
+   <button type="button" id="comparison-complete">Etkinliği tamamla</button>
+  </section>
+  <section class="end-note" id="end-note" aria-labelledby="end-title" hidden>
+   <img src="1.svg" alt="Kurum logosu">
+   <h2 id="end-title" tabindex="-1">Tebrikler, Kültür Elçisi!</h2>
+   <p id="completion-summary">Kitabı ve karşılaştırma etkinliğini tamamladın.</p>
+   <p><strong>Farklı okullar, ortak değerler!</strong></p>
+  </section>
+ </div>
+</section>
+<template id="page-turn-template">
+ <div class="paper page-turn" aria-hidden="true">
+  <div class="turn-leaf">
+   <div class="turn-front"><img class="page-image" alt="" draggable="false"></div>
+   <div class="turn-back"></div>
+  </div>
+ </div>
+</template>
+<nav class="reader-controls" aria-label="Kitap sayfalarında gezin">
+ <div class="narration-controls" id="narration-controls">
+  <button type="button" id="listen" class="narration-button">Sayfayı dinle</button>
+  <p id="narration-status" class="narration-status" role="status" hidden></p>
+ </div>
+ <audio id="narration" preload="metadata" hidden></audio>
+ <button id="prev" class="arrow" aria-label="Önceki sayfa"><svg><use href="#left-icon"/></svg></button>
+ <div>
+<div class="status-line" aria-live="polite" aria-atomic="true"><span class="page-name" id="page-name">Kapak</span><span id="counter">Kapak · <b>6 sayfalık hikâye</b></span></div><input id="progress" type="range" min="0" max="7" value="0" aria-label="Kitap sayfası">
+ </div>
+ <button id="next" class="arrow" aria-label="Sonraki sayfa"><svg><use href="#right-icon"/></svg></button>
+</nav></main>
+
+
+<dialog class="contents" id="contents"><div class="dialog-head"><h2>Hikâyenin sayfaları</h2><button class="close" data-close="contents" aria-label="Sayfalar penceresini kapat"><svg><use href="#close-icon"/></svg></button></div><div class="grid" id="grid"></div></dialog>
+<dialog class="zoom" id="zoom"><div class="dialog-head"><h2 id="zoom-title">Sayfayı keşfet</h2><button class="close" data-close="zoom" aria-label="Büyütmeyi kapat"><svg><use href="#close-icon"/></svg></button></div><div class="zoom-area" id="zoom-area"><img id="zoom-image" alt=""></div></dialog>
+<div id="confetti" aria-hidden="true"></div>
+<div id="print-pages"></div>
+
+<script>
+'use strict';
+const pages=[{file:'kapak.png',title:'Kapak',ratio:1199/1312},{file:'1.png',title:'Türkiye’de Bir Gün'},{file:'2.png',title:'Okulun Kapısında'},{file:'3.png',title:'Öğretmenle Tanışma'},{file:'4.png',title:'Teneffüs Zamanı'},{file:'5.png',title:'Mendil Kapmaca'},{file:'6.png',title:'Öğretmenler Günü'}];
+const $=id=>document.getElementById(id);let current=0;
+const lastPage = pages.length - 1;
+const comparisonPage = pages.length;
+const endPage = comparisonPage + 1;
+if (new URLSearchParams(location.search).get('oyundan') === '1') {
+ $('completion-summary').textContent = 'Oyunu, kitabı ve karşılaştırma etkinliğini tamamladın.';
+}
+let activityCompleted = false;
+const narration = $('narration');
+const listen = $('listen');
+const narrationStatus = $('narration-status');
+const paper = $('paper');
+const pageImage = $('page');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let narrationRequest = 0;
+let turningSheet;
+
+function syncNarration(page) {
+ ++narrationRequest;
+ narration.pause();
+ listen.textContent = 'Sayfayı dinle';
+ narrationStatus.hidden = true;
+ $('narration-controls').hidden = !page;
+ if (page) narration.src = page.file.replace(/\.png$/, '.wav');
+ else {
+  narration.removeAttribute('src');
+  narration.load();
+ }
+}
+
+async function startNarration(automatic = false) {
+ if (!pages[current]) return;
+ const request = ++narrationRequest;
+ narrationStatus.hidden = true;
+ listen.textContent = 'Sesi durdur';
+ try {
+  await narration.play();
+ } catch (error) {
+  if (request !== narrationRequest) return;
+  listen.textContent = 'Sayfayı dinle';
+  narrationStatus.textContent = automatic && error.name === 'NotAllowedError'
+   ? 'Sesi başlatmak için Sayfayı dinle düğmesine bas.'
+   : 'Ses açılamadı. Yeniden dene.';
+  narrationStatus.hidden = false;
+ }
+}
+
+listen.onclick = () => {
+ if (narration.paused) {
+  startNarration();
+ } else {
+  ++narrationRequest;
+  narration.pause();
+  narration.currentTime = 0;
+  listen.textContent = 'Sayfayı dinle';
+ }
+};
+narration.addEventListener('ended', () => {
+ if (narration.ended) listen.textContent = 'Sayfayı dinle';
+});
+
+function clearPageTurn() {
+ turningSheet?.remove();
+ turningSheet = undefined;
+}
+
+function turnPage(page, backward) {
+ const sheet = $('page-turn-template').content.firstElementChild.cloneNode(true);
+ sheet.classList.toggle('backward', backward);
+ sheet.style.setProperty('--sheet-ratio', page.ratio ?? 1.5);
+ sheet.querySelector('img').src = page.file;
+ sheet.addEventListener('animationend', event => {
+  if (event.target === sheet && turningSheet === sheet) clearPageTurn();
+ });
+ turningSheet = sheet;
+ paper.after(sheet);
+}
+
+function render(index) {
+ current = index;
+ const page = pages[index];
+ syncNarration(page);
+ paper.hidden = !page;
+ $('comparison').hidden = index !== comparisonPage;
+ $('end-note').hidden = index !== endPage;
+ if (page) {
+  paper.style.setProperty('--sheet-ratio', page.ratio ?? 1.5);
+  pageImage.src = page.file;
+  pageImage.alt = index === 0 ? 'Emre Türkiye’de Okulda kitabının kapağı' : 'Sayfa ' + index + ' · ' + page.title;
+ }
+ const sectionName = index === comparisonPage ? 'Karşılaştırma sorusu' : 'Etkinlik tamamlandı';
+ $('page-name').textContent = page ? page.title : sectionName;
+ $('counter').textContent = index === 0 ? '6 sayfalık hikâye' : page ? index + ' / ' + lastPage : 'Kitap sonu';
+ $('progress').max = activityCompleted ? endPage : comparisonPage;
+ $('progress').value = index;
+ $('progress').setAttribute('aria-valuetext', page ? pageImage.alt : sectionName);
+ $('prev').disabled = index === 0;
+ $('next').disabled = index === endPage || (index === comparisonPage && !activityCompleted);
+ $('zoom-btn').disabled = !page;
+ document.querySelectorAll('[data-page]').forEach(button => {
+  button.setAttribute('aria-current', String(Number(button.dataset.page) === index));
+ });
+ try { localStorage.setItem('emre-kitap-sayfa', String(Math.min(index, lastPage))); } catch (error) {}
+ if (index === comparisonPage) $('comparison-title').focus({preventScroll:true});
+ if (index === endPage) $('end-title').focus({preventScroll:true});
+}
+
+function show(index, animateAndRead = true) {
+ const target = Math.max(0, Math.min(activityCompleted ? endPage : comparisonPage, Number(index) || 0));
+ if (target === current) return;
+ const previousPage = pages[current];
+ const backward = target < current;
+ clearPageTurn();
+ render(target);
+ if (animateAndRead && pages[target]) {
+  startNarration(true);
+  if (previousPage && !reducedMotion.matches) turnPage(previousPage, backward);
+ }
+}
+
+pages.forEach((page, index) => {
+ const thumb = document.createElement('button');
+ thumb.type = 'button';
+ thumb.className = 'thumb';
+ thumb.dataset.page = index;
+ thumb.innerHTML = '<img src="' + page.file + '" alt=""><strong>' + page.title + '</strong>';
+ thumb.onclick = () => { $('contents').close(); show(index); };
+ $('grid').appendChild(thumb);
+ const print = document.createElement('img');
+ print.src = page.file;
+ print.alt = page.title;
+ $('print-pages').appendChild(print);
+});
+
+const questionLink = document.createElement('button');
+questionLink.type = 'button';
+questionLink.className = 'thumb';
+questionLink.dataset.page = comparisonPage;
+questionLink.textContent = 'Karşılaştırma sorusu';
+questionLink.onclick = () => { $('contents').close(); show(comparisonPage); };
+$('grid').appendChild(questionLink);
+
+function launchConfetti() {
+ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ const colors = ['#d94b64','#1e8ca2','#e4aa22','#2e8b62','#835abe','#e26a31'];
+ const pieces = document.createDocumentFragment();
+ for (let i = 0; i < 58; i++) {
+  const piece = document.createElement('i');
+  const direction = i % 2 ? 1 : -1;
+  const distance = direction * (10 + Math.random() * 45);
+  piece.style.setProperty('--left', 47 + Math.random() * 6 + '%');
+  piece.style.setProperty('--rise-x', distance * .72 + 'vw');
+  piece.style.setProperty('--rise-y', -(24 + Math.random() * 52) + 'vh');
+  piece.style.setProperty('--fall-x', distance + 'vw');
+  piece.style.setProperty('--spin', direction * (150 + Math.random() * 490) + 'deg');
+  piece.style.setProperty('--size', 5 + Math.random() * 8 + 'px');
+  piece.style.setProperty('--duration', 1.6 + Math.random() * 1.4 + 's');
+  piece.style.setProperty('--delay', Math.random() * .21 + 's');
+  piece.style.setProperty('--color', colors[i % colors.length]);
+  pieces.appendChild(piece);
+ }
+ const layer = $('confetti');
+ layer.replaceChildren(pieces);
+ window.setTimeout(() => layer.replaceChildren(), 3300);
+}
+
+$('comparison-complete').addEventListener('click', () => {
+ const firstCompletion = !activityCompleted;
+ activityCompleted = true;
+ show(endPage);
+ if (firstCompletion) launchConfetti();
+});
+
+$('prev').onclick = () => show(current - 1);
+$('next').onclick = () => show(current + 1);
+$('progress').oninput = event => show(event.target.value, false);
+$('progress').onchange = () => startNarration(true);
+$('contents-btn').onclick = () => $('contents').showModal();
+$('zoom-btn').onclick = () => {
+ $('zoom-title').textContent = pages[current].title;
+ $('zoom-image').src = pages[current].file;
+ $('zoom-image').alt = $('page').alt;
+ $('zoom').showModal();
+};
+document.querySelectorAll('[data-close]').forEach(button => {
+ button.onclick = () => $(button.dataset.close).close();
+});
+
+const root = document.documentElement;
+if (!root.requestFullscreen && !root.webkitRequestFullscreen) $('full-btn').hidden = true;
+$('full-btn').onclick = async () => {
+ try {
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+   await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  } else {
+   await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+  }
+ } catch (error) { $('full-btn').hidden = true; }
+};
+
+document.addEventListener('keydown', event => {
+ if (document.querySelector('dialog[open]') || event.target.matches('input')) return;
+ const moves = {ArrowLeft:current-1, ArrowRight:current+1, Home:0, End:endPage};
+ if (!Object.hasOwn(moves, event.key)) return;
+ event.preventDefault();
+ show(moves[event.key]);
+});
+
+let swipeStart;
+$('book').addEventListener('pointerdown', event => {
+ if (!pages[current] || !event.isPrimary || event.button !== 0) return;
+ swipeStart = event.clientX;
+ $('book').setPointerCapture(event.pointerId);
+});
+$('book').addEventListener('pointercancel', () => { swipeStart = undefined; });
+$('book').addEventListener('pointerup', event => {
+ if (swipeStart === undefined) return;
+ const delta = event.clientX - swipeStart;
+ swipeStart = undefined;
+ if (Math.abs(delta) >= 45) show(current + (delta < 0 ? 1 : -1));
+});
+
+render(0);
+
+</script>
+</body>
+</html>
