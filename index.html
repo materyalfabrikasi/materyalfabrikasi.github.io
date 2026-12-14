@@ -594,7 +594,10 @@
                         <option value="26 Ekim - 1 Kasım">26 Ekim - 1 Kasım</option>
                         <option value="2-8 Kasım">2-8 Kasım</option>
                         <option value="9-15 Kasım">9-15 Kasım</option>
-                        <option value="16-22 Kasım">16-22 Kasım</option>
+                        <option value="23-29 Kasım">23-29 Kasım</option>
+                        <option value="30 Kasım - 6 Aralık">30 Kasım - 6 Aralık</option>
+                        <option value="7-13 Aralık">7-13 Aralık</option>
+                        <option value="14-20 Aralık">14-20 Aralık</option>
                     </select>
                 </div>
                 <button class="clear-filters" onclick="clearFilters()">Filtreleri Temizle</button>
@@ -1785,7 +1788,12 @@
 
         function filterMaterials() {
             const searchTerm = document.getElementById('searchInput').value.toLocaleLowerCase('tr');
-            const temaFilter = document.getElementById('temaFilter').value.toLocaleLowerCase('tr');
+            const normalizeTema = (str) => (str || '')
+                .toLocaleLowerCase('tr')
+                .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            const temaFilter = normalizeTema(document.getElementById('temaFilter').value);
             const seviyeFilter = document.getElementById('seviyeFilter').value.toLocaleLowerCase('tr');
             const yasFilter = document.getElementById('yasFilter').value.toLocaleLowerCase('tr');
             const beceriFilter = document.getElementById('beceriFilter').value.toLocaleLowerCase('tr');
@@ -1804,7 +1812,7 @@
             filteredMaterials = materials.filter(material => {
                 const matchesSearch = material.name.toLocaleLowerCase('tr').includes(searchTerm) ||
                     material.description.toLocaleLowerCase('tr').includes(searchTerm);
-                const matchesTema = !temaFilter || (material.tema && material.tema.toLocaleLowerCase('tr') === temaFilter);
+                const matchesTema = !temaFilter || (material.tema && normalizeTema(material.tema) === temaFilter);
                 const matchesSeviye = !seviyeFilter || (material.seviye && material.seviye.toLocaleLowerCase('tr') === seviyeFilter);
                 const matchesYas = !yasFilter || (material.yas && (material.yas.toLocaleLowerCase('tr').includes(yasFilter) || material.yas === 'Tüm Yaş Grupları'));
                 const matchesBeceri = !beceriFilter || (material.beceri && material.beceri.toLocaleLowerCase('tr').includes(beceriFilter));
