@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Okulun Sesi – Kime, Ne Söylemeliyim?</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f8f7f3;
+    --ink: #211a37;
+    --quiet: #56516a;
+    --line: #e6e0ed;
+    --violet: #5736a9;
+    --pale: #eee8ff;
+    --green: #216443;
+    --green-bg: #e6f5e9;
+    --rose: #a53856;
+    font: 16px/1.45 "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--paper); }
+  button, a { font: inherit; }
+  button { color: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #6843be; outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  .wrap {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: clamp(6px, 1.35dvh, 14px);
+    width: min(1136px, calc(100% - 32px));
+    height: 100vh;
+    height: 100dvh;
+    max-height: 960px;
+    margin-inline: auto;
+    padding-block: 8px max(8px, env(safe-area-inset-bottom));
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+  .brand-logo { display: block; width: clamp(106px, 17vw, 160px); height: auto; }
+  @media (max-width: 390px) { .brand > span { display: none; } }
+  .restart { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-weight: 650; font-size: .9rem; }
+  .restart:hover { border-color: #ab9bc5; }
+  .hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: clamp(8px, 1.9dvh, 18px) clamp(12px, 2.6vw, 30px); border-radius: 16px; background: #eee8fb; }
+  h1 { margin: 0; font-size: clamp(1.2rem, min(3.8vw, 5dvh), 2.45rem); line-height: 1.12; letter-spacing: -.045em; }
+  .hero p:last-child { margin: 4px 0 0; color: #514564; font-size: clamp(.75rem, 1.6vw, .95rem); line-height: 1.3; }
+  .progress { flex: 0 0 auto; display: grid; gap: 5px; padding: 7px 9px; border: 1px solid #e0d5f5; border-radius: 10px; background: #ffffffb0; text-align: center; }
+  .progress strong { color: #513395; white-space: nowrap; font-size: clamp(.69rem, 1.7vw, .9rem); }
+  progress { width: 100%; height: 9px; appearance: none; -webkit-appearance: none; background: #e3d9f9; border: 0; border-radius: 99px; overflow: hidden; color: var(--violet); }
+  progress::-webkit-progress-bar { background: #e3d9f9; }
+  progress::-webkit-progress-value { background: var(--violet); border-radius: 99px; transition: width .25s ease; }
+  progress::-moz-progress-bar { background: var(--violet); }
+  .board { --card-gap: clamp(5px, 1.25dvh, 12px); min-height: 0; display: grid; grid-template-columns: clamp(198px, 27vw, 294px) minmax(0, 1fr); gap: clamp(8px, 2vw, 20px); }
+  .tray { display: grid; min-width: 0; min-height: 0; padding-inline: clamp(6px, 1vw, 12px); border-radius: 15px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  h2 { margin: 0; line-height: 1.2; font-size: 1.21rem; letter-spacing: -.02em; }
+  .audio-list, .scenes { min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: var(--card-gap); }
+  .audio-list { align-items: center; }
+  .sound { --card: #f4edff; --accent: #613ea7; --play-size: clamp(23px, 3vw, 34px); width: 100%; display: flex; align-items: center; gap: clamp(4px, .7vw, 8px); position: relative; padding: 4px 5px; min-height: clamp(38px, 8dvh, 58px); border-radius: 13px; border: 2px solid transparent; text-align: left; background: var(--card); touch-action: none; user-select: none; }
+  .sound[data-slot="2"] { --card: #e8f6f0; --accent: #22684f; }
+  .sound[data-slot="3"] { --card: #fff2dd; --accent: #874d19; }
+  .sound[data-slot="4"] { --card: #fcecf1; --accent: #a13a60; }
+  .sound:hover, .sound[aria-pressed="true"] { border-color: var(--accent); }
+  .sound[aria-pressed="true"] { box-shadow: 0 2px 7px #2c164525; }
+  .play-icon { display: grid; flex: 0 0 var(--play-size); place-items: center; width: var(--play-size); height: var(--play-size); border-radius: 50%; background: var(--accent); color: white; font-size: .8rem; }
+  .play-icon::before { content: ""; width: 0; height: 0; border: solid transparent; border-width: 6px 0 6px 9px; border-left-color: currentColor; margin-left: 2px; }
+  .sound.playing .play-icon::before { width: 7px; height: 10px; margin: 0; border-width: 0 2px; border-color: currentColor; }
+  .sound-label { display: grid; flex: 1; line-height: 1.2; gap: 3px; }
+  .sound-label strong { font-size: .96rem; }
+  .sound-label small { color: var(--quiet); font-size: .75rem; }
+  .grip { color: var(--accent); font-weight: 850; font-size: 1.3rem; cursor: grab; }
+  .sound.matched .grip { font-size: 1rem; cursor: inherit; }
+  .sound.drag-source { opacity: .42; }
+  .sound.ghost { position: fixed; z-index: 9; pointer-events: none; box-shadow: 0 12px 32px #2b184044; transform: rotate(-3deg); }
+  .scene { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; width: 100%; overflow: hidden; padding: 0; border-radius: 16px; border: 2px solid var(--line); text-align: left; background: #fff; }
+  .scene:hover, .scene.over { border-color: #774fc5; }
+  .scene.over { box-shadow: 0 0 0 3px #cbb5fa; }
+  .picture { display: grid; place-items: center; min-height: 0; position: relative; overflow: hidden; container-type: size; background: #eee8e0; }
+  .picture::before { content: ""; display: block; width: min(100cqw, 150cqh); aspect-ratio: 3 / 2; background: url("okulun-sesi/sahneler.jpg") var(--scene-position) / 200% 200% no-repeat; }
+  .scene[data-id="kantin"] { --scene-position: 0 0; }
+  .scene[data-id="koridor"] { --scene-position: 100% 0; }
+  .scene[data-id="arkadas"] { --scene-position: 0 100%; }
+  .scene[data-id="ogretmen"] { --scene-position: 100% 100%; }
+  .scene-info { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 4px 8px; min-height: 36px; }
+  .scene-info strong, .scene-info small { display: block; }
+  .scene-info strong { font-size: clamp(.78rem, 1.6vw, .94rem); line-height: 1.15; }
+  .scene-info small { margin-top: 2px; color: var(--quiet); font-size: .74rem; line-height: 1.15; }
+  .scene-state { flex: 0 0 25px; width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; border: 1px dashed #a49bb5; color: #716587; }
+  .scene.correct { border-color: #41966a; box-shadow: 0 0 0 2px #bfe4ca; background: var(--green-bg); }
+  .scene.correct .picture::after { content: ""; position: absolute; inset: 0; background: #2abe5430; box-shadow: inset 0 0 28px #9bffb2a0; }
+  .scene.correct .scene-state { border-color: var(--green); border-style: solid; color: #fff; background: var(--green); }
+  .scene.correct small { color: var(--green); }
+  .scene.try-again { border-color: #c95d6a; animation: shake .28s ease; }
+  @keyframes shake { 30% { transform: translateX(-4px); } 70% { transform: translateX(4px); } }
+  .game-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+  #feedback { margin: 0; font-weight: 650; font-size: .79rem; line-height: 1.2; color: var(--quiet); }
+  #feedback[data-tone="good"] { color: var(--green); }
+  #feedback[data-tone="retry"] { color: var(--rose); }
+  .video-button, .done { background: var(--violet); color: #fff; border: 0; padding: 10px 14px; border-radius: 10px; font-weight: 750; }
+  .video-button { flex-shrink: 0; padding: 5px 10px; font-size: .8rem; }
+  dialog { padding: 20px; max-width: min(840px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); border: 1px solid var(--line); border-radius: 21px; color: var(--ink); background: white; }
+  dialog::backdrop { background: #211a37c9; }
+  .dialog-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .recap { margin: 8px 0 12px; font-size: .9rem; color: var(--quiet); max-width: 65ch; }
+  video { display: block; width: 100%; max-height: 63dvh; border-radius: 11px; background: #15151d; }
+  .video-stage { position: relative; }
+  .video-question { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; border-radius: 11px; background: #211a37b8; }
+  .question-card { width: min(100%, 460px); max-height: 100%; overflow: auto; padding: clamp(12px, 3vw, 24px); border-radius: 15px; background: #fff; text-align: center; }
+  .question-card h3 { margin: 0 0 12px; font-size: clamp(1rem, 3vw, 1.25rem); line-height: 1.25; }
+  .file-link { display: inline-block; margin-top: 10px; color: var(--violet); font-size: .86rem; }
+  @media (max-width: 900px) { .grip { display: none; } }
+  @media (max-width: 690px) and (orientation: portrait) {
+    .wrap { width: calc(100% - 16px); }
+    .board { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
+    .tray { padding: 0; background: transparent; box-shadow: none; }
+    .sound { --play-size: 21px; justify-content: center; gap: 6px; min-height: 38px; padding: 3px 2px; border-radius: 8px; }
+    .sound-label { flex: 0 1 auto; white-space: nowrap; }
+    .sound-label strong { font-size: clamp(.66rem, 2.9vw, .9rem); }
+    .sound-label small { display: none; }
+    .play-icon::before { border-width: 4px 0 4px 6px; }
+    .scene { border-radius: 10px; }
+    .scene-state { flex-basis: 18px; width: 18px; height: 18px; font-size: .72rem; }
+  }
+  @media (max-height: 470px) and (orientation: landscape) {
+    .wrap { width: calc(100% - 18px); padding-block: 5px; gap: 5px; }
+    .brand-logo { width: 104px; }
+    .restart { padding: 3px 9px; font-size: .78rem; }
+    .hero { padding: 6px 10px; }
+    .progress { padding: 4px 7px; }
+    .board { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 5px; }
+    .tray { padding: 0; background: transparent; box-shadow: none; }
+    .audio-list, .scenes { grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr)); }
+    .sound { --play-size: 22px; min-height: 32px; }
+    .sound-label small, .grip { display: none; }
+    .scene-info { gap: 3px; padding: 4px; }
+    .scene-state { display: none; }
+    .game-status { min-height: 21px; }
+  }
+  #confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    pointer-events: none;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: 0;
+    left: var(--left);
+    width: var(--size);
+    height: calc(var(--size) * .62);
+    border-radius: var(--radius);
+    background: var(--color);
+    animation: confetti-fall var(--duration) var(--delay) linear both;
+  }
+  @keyframes confetti-fall {
+    from { transform: translate3d(0, var(--start), 0) rotate(0); }
+    85% { opacity: 1; }
+    to { transform: translate3d(var(--drift), 105dvh, 0) rotate(var(--spin)); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .confetti-piece { top: var(--rest); transform: rotate(var(--spin)); }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <img class="brand-logo" src="1.svg" alt="" width="196" height="57">
+      <span>Okulun Sesi</span>
+    </div>
+    <button id="restart" class="restart" type="button">↻ Yeniden başla</button>
+  </header>
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <h1 id="title">Kime, ne söylemeliyim?</h1>
+      <p>Kartı dinle. Doğru görsele sürükle veya dokun.</p>
+    </div>
+    <div class="progress">
+      <strong id="score">0 / 4 eşleşme</strong>
+      <progress id="progress" value="0" max="4" aria-label="Doğru eşleşme sayısı"></progress>
+    </div>
+  </section>
+  <div class="board">
+    <section class="tray" aria-label="Ses kartları">
+      <div id="audio-list" class="audio-list"></div>
+    </section>
+    <section id="scenes" class="scenes" aria-label="Okulda karşılaşmalar"></section>
+  </div>
+  <footer class="game-status">
+    <p id="feedback" role="status" aria-live="polite">Dinlemek için bir ses kartı seç.</p>
+    <button id="reopen-video" class="video-button" type="button" hidden>Videoyu aç</button>
+  </footer>
+  <noscript>Oyunu açmak için tarayıcında JavaScript’i etkinleştir.</noscript>
+</main>
+<dialog id="video-dialog" aria-labelledby="video-title">
+  <div class="dialog-top">
+    <h2 id="video-title">Tebrikler! 4 eşleşmeyi tamamladın.</h2>
+    <form method="dialog"><button class="done">Oyuna dön</button></form>
+  </div>
+  <p class="recap">Arkadaşına “Nasılsın?”, öğretmenine “Nasılsınız, öğretmenim?” diyebilirsin. “Abi” ve “abla” samimi birer hitaptır.</p>
+  <div class="video-stage">
+    <video id="lesson-video" controls playsinline preload="metadata" src="1.mp4" aria-label="1. video"></video>
+    <section id="video-question" class="video-question" aria-labelledby="question-text" hidden>
+      <div class="question-card">
+        <h3 id="question-text">Sınıfında bir arkadaşınla karşılaşınca ona ne söylersin?</h3>
+        <button id="question-done" class="done" type="button" aria-describedby="question-text">Tamam, cevapladım</button>
+      </div>
+    </section>
+  </div>
+  <div id="confetti" popover="manual" aria-hidden="true" hidden></div>
+  <a id="video-fallback" class="file-link" href="1.mp4" target="_blank" rel="noopener" hidden>Videoyu yeni sekmede aç</a>
+</dialog>
+<script>
+  const scenes = [
+    { id: 'kantin', label: 'Kantin görevlisi', place: 'Kantinde', phrase: 'Merhaba, Ahmet abi!' },
+    { id: 'koridor', label: 'Temizlik görevlisi', place: 'Koridorda', phrase: 'Kolay gelsin, Ayşe abla!' },
+    { id: 'arkadas', label: 'Arkadaş', place: 'Merhaba, Kerem!', phrase: 'Merhaba, Kerem!' },
+    { id: 'ogretmen', label: 'Öğretmen', place: 'Sınıfta', phrase: 'Nasılsınız, öğretmenim?' },
+  ];
+  const byId = new Map(scenes.map(scene => [scene.id, scene]));
+  const audioList = document.querySelector('#audio-list');
+  const sceneList = document.querySelector('#scenes');
+  const feedback = document.querySelector('#feedback');
+  const progress = document.querySelector('#progress');
+  const score = document.querySelector('#score');
+  const videoDialog = document.querySelector('#video-dialog');
+  const video = document.querySelector('#lesson-video');
+  const confetti = document.querySelector('#confetti');
+  let confettiTimer;
+  const reopenVideo = document.querySelector('#reopen-video');
+  const videoQuestion = document.querySelector('#video-question');
+  const questionDone = document.querySelector('#question-done');
+  const questionTime = 34;
+  let questionAnswered = false;
+  const audio = new Audio();
+  const matched = new Set();
+  let selected = null;
+  let playing = null;
+  let drag = null;
+  let skipDragClick = false;
+  let retryTimer;
+
+  function updateFeedback(message, tone = '') {
+    feedback.textContent = message;
+    feedback.dataset.tone = tone;
+  }
+
+  function select(id) {
+    selected = id;
+    audioList.querySelectorAll('.sound').forEach(card => {
+      card.setAttribute('aria-pressed', String(card.dataset.id === id));
+    });
+  }
+
+  function stopAudio() {
+    audio.pause();
+    playing?.classList.remove('playing');
+    playing = null;
+  }
+
+  function playCard(card) {
+    stopAudio();
+    playing = card;
+    card.classList.add('playing');
+    audio.src = 'okulun-sesi/' + card.dataset.id + '.wav';
+    audio.play().catch(error => {
+      if (playing === card && error.name !== 'AbortError') {
+        stopAudio();
+        updateFeedback('Ses çalınamadı. Kartı yeniden seç.', 'retry');
+      }
+    });
+  }
+
+  audio.addEventListener('ended', stopAudio);
+
+  function clearConfetti() {
+    clearTimeout(confettiTimer);
+    if (confetti.hidePopover && confetti.matches(':popover-open')) confetti.hidePopover();
+    confetti.hidden = true;
+    confetti.replaceChildren();
+  }
+
+  function celebrateCompletion() {
+    clearConfetti();
+    const colors = ['#ffca3a', '#ff597e', '#45d8a6', '#9b75ff', '#47c5ff', '#ff903b'];
+    const pieces = Array.from({ length: 128 }, (_, index) => {
+      const piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      piece.style.setProperty('--left', ((index + Math.random()) / 128 * 100) + '%');
+      piece.style.setProperty('--start', (-31 + Math.random() * 65) + 'dvh');
+      piece.style.setProperty('--rest', (Math.random() * 100) + '%');
+      piece.style.setProperty('--size', (5 + Math.random() * 8) + 'px');
+      piece.style.setProperty('--radius', index % 3 === 0 ? '50%' : '1px');
+      piece.style.setProperty('--color', colors[index % colors.length]);
+      piece.style.setProperty('--drift', (-16 + Math.random() * 32) + 'vw');
+      piece.style.setProperty('--spin', (Math.random() * 1080 - 540) + 'deg');
+      piece.style.setProperty('--delay', (Math.random() * .35) + 's');
+      piece.style.setProperty('--duration', (1.45 + Math.random() * 1.1) + 's');
+      return piece;
+    });
+    confetti.replaceChildren(...pieces);
+    confetti.hidden = false;
+    confetti.showPopover?.();
+    confettiTimer = setTimeout(clearConfetti, 3000);
+  }
+
+  function showVideo() {
+    stopAudio();
+    videoDialog.showModal();
+    if (videoQuestion.hidden) {
+      video.play().catch(() => {});
+    } else {
+      questionDone.focus();
+    }
+  }
+
+  function showQuestionAtCue() {
+    if (!videoDialog.open || questionAnswered || !(video.currentTime >= questionTime)) return;
+    video.pause();
+    if (!videoQuestion.hidden) return;
+    video.currentTime = questionTime;
+    video.controls = false;
+    video.inert = true;
+    videoQuestion.hidden = false;
+    if (document.fullscreenElement === video) {
+      document.exitFullscreen().catch(() => {});
+    }
+    questionDone.focus();
+  }
+
+  function resumeAfterQuestion() {
+    questionAnswered = true;
+    videoQuestion.hidden = true;
+    video.inert = false;
+    video.controls = true;
+    video.focus();
+    video.play().catch(() => {});
+  }
+
+  function match(id, target) {
+    const targetId = target.dataset.id;
+    select(null);
+    if (matched.has(id)) return;
+    if (targetId !== id) {
+      clearTimeout(retryTimer);
+      sceneList.querySelector('.try-again')?.classList.remove('try-again');
+      target.classList.add('try-again');
+      retryTimer = setTimeout(() => target.classList.remove('try-again'), 500);
+      updateFeedback('Bu görsel cümleye uymadı. Kartı tekrar dene.', 'retry');
+      return;
+    }
+    const scene = byId.get(id);
+    matched.add(id);
+    target.classList.add('correct');
+    target.querySelector('.scene-info small').textContent = '“' + scene.phrase + '”';
+    target.querySelector('.scene-state').textContent = '✓';
+    target.setAttribute('aria-label', scene.label + ', doğru eşleşme. ' + scene.phrase);
+    const card = audioList.querySelector('[data-id="' + id + '"]');
+    card.classList.add('matched');
+    card.querySelector('small').textContent = 'Eşleşti';
+    card.querySelector('.grip').textContent = '✓';
+    progress.value = matched.size;
+    score.textContent = matched.size + ' / ' + scenes.length + ' eşleşme';
+    updateFeedback('Doğru! ' + scene.label + ' ile eşleştirdin.', 'good');
+    if (matched.size === scenes.length) {
+      reopenVideo.hidden = false;
+      updateFeedback('Tebrikler, tüm sesleri eşleştirdin!', 'good');
+      showVideo();
+    }
+  }
+
+  function moveGhost(event) {
+    drag.ghost.style.left = event.clientX - drag.offsetX + 'px';
+    drag.ghost.style.top = event.clientY - drag.offsetY + 'px';
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.scene');
+    drag.target?.classList.remove('over');
+    drag.target = target;
+    target?.classList.add('over');
+  }
+
+  function beginDrag(event) {
+    const card = event.currentTarget;
+    if (!event.isPrimary || event.button !== 0 || matched.has(card.dataset.id)) return;
+    const rect = card.getBoundingClientRect();
+    drag = {
+      card, pointer: event.pointerId, x: event.clientX, y: event.clientY,
+      offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top, width: rect.width,
+    };
+    card.setPointerCapture(event.pointerId);
+  }
+
+  function updateDrag(event) {
+    if (!drag || event.pointerId !== drag.pointer) return;
+    if (!drag.ghost) {
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 7) return;
+      drag.ghost = document.createElement('div');
+      drag.ghost.className = 'sound ghost';
+      drag.ghost.dataset.slot = drag.card.dataset.slot;
+      drag.ghost.innerHTML = drag.card.innerHTML;
+      drag.ghost.setAttribute('aria-hidden', 'true');
+      drag.ghost.style.width = drag.width + 'px';
+      document.body.append(drag.ghost);
+      drag.card.classList.add('drag-source');
+      select(drag.card.dataset.id);
+    }
+    moveGhost(event);
+  }
+
+  function endDrag(event) {
+    if (!drag || event.pointerId !== drag.pointer) return;
+    if (drag.ghost) {
+      if (event.type === 'pointerup') moveGhost(event);
+      drag.card.classList.remove('drag-source');
+      drag.ghost.remove();
+      drag.target?.classList.remove('over');
+      if (event.type === 'pointerup') {
+        skipDragClick = true;
+        setTimeout(() => { skipDragClick = false; }, 0);
+      }
+      if (event.type === 'pointerup' && drag.target) {
+        match(drag.card.dataset.id, drag.target);
+      } else {
+        select(null);
+        updateFeedback('Kartı bir görselin üzerine bırak.');
+      }
+    }
+    drag = null;
+  }
+
+  function makeSound(scene, index) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'sound';
+    card.dataset.id = scene.id;
+    card.dataset.slot = index + 1;
+    card.setAttribute('aria-pressed', 'false');
+    card.innerHTML = '<span class="play-icon" aria-hidden="true"></span>' +
+      '<span class="sound-label"><strong>Ses ' + (index + 1) + '</strong><small>Dinle</small></span>' +
+      '<span class="grip" aria-hidden="true">⠿</span>';
+    card.addEventListener('click', () => {
+      if (skipDragClick) return;
+      if (!matched.has(scene.id)) {
+        select(scene.id);
+        updateFeedback('Şimdi kartı sürükle veya uygun görsele dokun.');
+      }
+      playCard(card);
+    });
+    card.addEventListener('pointerdown', beginDrag);
+    card.addEventListener('pointermove', updateDrag);
+    card.addEventListener('pointerup', endDrag);
+    card.addEventListener('pointercancel', endDrag);
+    card.addEventListener('lostpointercapture', endDrag);
+    return card;
+  }
+
+  function makeScene(scene) {
+    const target = document.createElement('button');
+    target.type = 'button';
+    target.className = 'scene';
+    target.dataset.id = scene.id;
+    target.innerHTML = '<span class="picture" aria-hidden="true"></span>' +
+      '<span class="scene-info"><span><strong>' + scene.label + '</strong><small>' + scene.place +
+      '</small></span><span class="scene-state" aria-hidden="true">+</span></span>';
+    target.addEventListener('click', () => {
+      if (selected) {
+        match(selected, target);
+      } else if (matched.has(scene.id)) {
+        playCard(audioList.querySelector('[data-id="' + scene.id + '"]'));
+      } else {
+        updateFeedback('Önce dinlemek için bir ses kartı seç.');
+      }
+    });
+    return target;
+  }
+
+  function start() {
+    stopAudio();
+    questionAnswered = false;
+    videoQuestion.hidden = true;
+    video.inert = false;
+    video.controls = true;
+    if (video.currentTime > 0) video.currentTime = 0;
+    matched.clear();
+    selected = null;
+    const cards = [...scenes];
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    audioList.replaceChildren(...cards.map(makeSound));
+    sceneList.replaceChildren(...scenes.map(makeScene));
+    reopenVideo.hidden = true;
+    progress.value = 0;
+    score.textContent = '0 / ' + scenes.length + ' eşleşme';
+    updateFeedback('Dinlemek için bir ses kartı seç.');
+  }
+
+  document.querySelector('#restart').addEventListener('click', start);
+  reopenVideo.addEventListener('click', showVideo);
+  videoDialog.addEventListener('close', () => {
+    video.pause();
+    clearConfetti();
+  });
+  video.addEventListener('ended', () => {
+    if (videoDialog.open && questionAnswered) celebrateCompletion();
+  });
+  video.addEventListener('timeupdate', showQuestionAtCue);
+  video.addEventListener('play', showQuestionAtCue);
+  video.addEventListener('error', () => {
+    document.querySelector('#video-fallback').hidden = false;
+  });
+  questionDone.addEventListener('click', resumeAfterQuestion);
+  start();
+</script>
+</body>
+</html>

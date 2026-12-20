@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf4ef">
+  <title>Söz Sende! · Çevrim İçi Türkçe ve Türk Kültürü</title>
+  <link rel="stylesheet" href="soz-sende-assets/oyun.css">
+  <script src="soz-sende-assets/oyun.js" defer></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></symbol>
+  <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 1 5 5m0-5-5 5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6.3 7 .9-5 4.9 1.2 7L12 17.8l-6.2 3.3 1.2-7-5-4.9 7-.9z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-speech" viewBox="0 0 24 24"><path d="M20 13a3 3 0 0 1-3 3H9l-5 4V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3zM8 8h8m-8 4h5"/></symbol>
+  <symbol id="i-balloon" viewBox="0 0 24 24"><path d="M19 9c0 4.5-3.2 8-7 8s-7-3.5-7-8 3.2-7 7-7 7 2.5 7 7Zm-7 8-1 2h2m-1 0c0 2 2 2 1 4M8 9a4 4 0 0 1 3-4"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 6v5h5M4.5 11a8 8 0 1 1 1 6"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m7 13-3 8 5-2 3 3 3-3 5 2-3-8m-7-4 1.4 1.4L14 8"/></symbol>
+</svg>
+<header class="topbar">
+  <div class="shell topline">
+    <div class="signature">
+      <img src="1.svg" alt="Kurum logosu" width="144" height="42">
+      <span class="header-divider"></span>
+      <span class="course">Çevrim İçi Türkçe ve Türk Kültürü</span>
+    </div>
+    <div class="tools">
+      <div class="score" aria-live="polite" aria-atomic="true"><svg class="icon"><use href="#i-star"/></svg><strong id="score">0 / 8</strong><span class="score-word"> yıldız</span></div>
+      <button type="button" id="mute" class="icon-button" aria-label="Sesi kapat" title="Sesi kapat" aria-pressed="false"><svg class="icon"><use href="#i-sound"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="hero screen" id="home">
+    <div class="hero-copy">
+      <h1>Söz <span>Sende!</span></h1>
+      <p>Okulda kime nasıl seslenirsin? Doğru ifadeyi bul, nezaket balonlarını patlat ve videodaki soruları yanıtla.</p>
+      <button class="primary" type="button" id="start">Oyuna başla <svg class="icon"><use href="#i-arrow"/></svg></button>
+    </div>
+    <div class="hero-art">
+      <img src="soz-sende-assets/okul.webp" alt="Türk bayrağının dalgalandığı okulun girişindeki iki öğrenci" fetchpriority="high">
+      <span class="art-sticker" aria-hidden="true"><svg class="icon"><use href="#i-speech"/></svg></span>
+    </div>
+  </section>
+
+  <nav class="route" aria-label="Oyun görevleri" id="route">
+    <div class="route-item" data-stage="0">
+      <span class="route-icon mint"><svg class="icon"><use href="#i-speech"/></svg></span>
+      <div><small>Görev 1</small><strong>Sen mi, Siz mi?</strong></div>
+      <span class="route-check"><svg class="icon"><use href="#i-check"/></svg></span>
+    </div>
+    <div class="route-item" data-stage="1">
+      <span class="route-icon peach"><svg class="icon"><use href="#i-balloon"/></svg></span>
+      <div><small>Görev 2</small><strong>Nezaket Balonları</strong></div>
+      <span class="route-check"><svg class="icon"><use href="#i-check"/></svg></span>
+    </div>
+    <div class="route-item" data-stage="2">
+      <span class="route-icon lilac"><svg class="icon"><use href="#i-film"/></svg></span>
+      <div><small>Görev 3</small><strong>İzle ve Cevapla</strong></div>
+      <span class="route-check"><svg class="icon"><use href="#i-check"/></svg></span>
+    </div>
+  </nav>
+
+  <section class="play screen" id="play" hidden>
+    <div class="stage-heading">
+      <div><span class="eyebrow" id="mission-number"></span><h1 id="mission-title" tabindex="-1"></h1></div>
+      <span class="count" id="scene-count"></span>
+    </div>
+    <div class="stage-grid">
+      <figure class="scene" id="scene">
+        <figcaption id="scene-label"></figcaption>
+        <div class="scene-art"><img id="scene-image" alt=""></div>
+        <div class="scene-dialogue">
+          <div class="drop-bubble" id="drop-bubble"><span id="bubble-line"></span></div>
+          <div class="reply" id="reply" hidden><span class="reply-smile" aria-hidden="true">☺</span><span id="reply-text"></span></div>
+        </div>
+      </figure>
+      <div class="answer-card">
+        <div class="question-top">
+          <h2 id="question" tabindex="-1"></h2>
+          <button type="button" id="listen" class="icon-button listen" title="Sahneyi dinle" aria-label="Sahneyi dinle"><svg class="icon"><use href="#i-sound"/></svg></button>
+        </div>
+        <p id="cue" class="cue"></p>
+        <div class="answer-actions">
+          <div class="choices" id="choices"></div>
+          <button class="primary next" id="next" type="button" hidden>Devam et <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen video-screen" id="video-screen" hidden>
+    <div class="stage-heading">
+      <div><span class="eyebrow">Görev 3</span><h1 id="video-title" tabindex="-1">İzle ve Cevapla</h1></div>
+      <span class="count" id="video-count">0 / 2 soru</span>
+    </div>
+    <div class="video-grid">
+      <div class="player">
+        <div class="picture">
+          <video src="1.mp4" id="video" poster="soz-sende-assets/video-kapak.webp" preload="metadata" playsinline aria-label="Türk okul kültüründe hitap ve nezaket videosu"></video>
+          <button type="button" class="video-start" id="video-start" aria-label="Videoyu oynat"><svg class="icon"><use href="#i-play"/></svg></button>
+        </div>
+        <div class="transport">
+          <button type="button" id="toggle-video" class="icon-button" aria-label="Videoyu oynat"><svg class="icon"><use href="#i-play"/></svg></button>
+          <div class="timeline" id="timeline">
+            <progress value="0" max="1" id="video-progress" aria-label="Video ilerlemesi"></progress>
+            <div class="markers" id="markers" aria-hidden="true"></div>
+          </div>
+          <span class="timestamp" id="video-time">0:00</span>
+        </div>
+      </div>
+      <div class="video-aside">
+        <div id="watch-info" class="answer-card watch-info">
+          <span class="route-icon lilac"><svg class="icon"><use href="#i-film"/></svg></span>
+          <h2>Videoyu izle</h2>
+          <p>Video iki kez duracak. Soruyu sözlü olarak yanıtla ve <strong>Tamam, cevapladım</strong> düğmesine bas.</p>
+          <p id="video-error" class="feedback" role="status" hidden></p>
+        </div>
+        <div id="video-question" class="answer-card video-question" hidden>
+          <span class="eyebrow" id="checkpoint-label"></span>
+          <h2 id="checkpoint-text" tabindex="-1"></h2>
+          <p>Yanıtını sesli söyle. Sonra videoya dön.</p>
+          <button class="primary" type="button" id="resume">Tamam, cevapladım <svg class="icon"><use href="#i-play"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="finish screen" id="finish" hidden>
+    <div class="award" aria-hidden="true"><svg class="icon"><use href="#i-medal"/></svg></div>
+    <h1 id="finish-title" tabindex="-1">Nezaket Ustası!</h1>
+    <p>Üç görevi de tamamladın ve Nezaket Ustası rozetini kazandın.</p>
+    <div class="finish-score"><svg class="icon"><use href="#i-star"/></svg><strong>8 / 8 yıldız</strong><span></span><strong>2 / 2 video sorusu</strong></div>
+    <button type="button" class="primary" id="restart"><svg class="icon"><use href="#i-reset"/></svg> Yeniden oyna</button>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Okulda Kültür Dedektifi</title>
+<link rel="preload" as="image" href="medya/ayse-dinliyor.jpg">
+<style>
+  :root { color-scheme: light; font: 16px/1.45 "Avenir Next", system-ui, sans-serif; color: #153835; background: #faf5e9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { cursor: default; }
+  button:focus-visible { outline: 3px solid #a34524; outline-offset: 3px; }
+  main { width: min(1080px, calc(100% - 36px)); margin-inline: auto; padding-bottom: 20px; }
+  header { display: flex; gap: 15px; align-items: center; padding: 12px 0; }
+  header img { width: 104px; height: auto; }
+  header strong { margin-inline-end: auto; }
+  .quiet, .room, .bubble, .word, .slot { border: 1px solid #cbd8cf; background: #fffdf6; border-radius: 10px; }
+  .quiet { padding: 6px 12px; font-size: .83rem; font-weight: 700; }
+  .route { display: grid; gap: 10px; padding: 12px; background: #e6eee1; border: 1px solid #d3ddce; border-radius: 17px; }
+  .route-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .82rem; font-weight: 800; }
+  .map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 3vw, 25px); position: relative; isolation: isolate; }
+  .map::before { content: ""; position: absolute; inset: 50% 8% auto; border-top: 2px dashed #77988a; z-index: -1; }
+  .room { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 5px; font-weight: 750; }
+  .room[aria-current="step"] { background: #16483e; color: #fff; border-color: #16483e; box-shadow: 0 3px 0 #0f3029; }
+  .room:disabled { background: #edf0e9; color: #596a61; border-style: dashed; }
+  .room-icon { color: #b45032; }
+  .room[aria-current="step"] .room-icon { color: #f9d97d; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+  .illustration { margin: 0; overflow: hidden; border-radius: 19px; border: 1px solid #dbd3bd; background: #fffdf6; }
+  .scene { position: relative; aspect-ratio: 3 / 2; background: #eedac2 url("medya/okul.jpg") var(--scene-position, 0 0) / 200% 200% no-repeat; }
+  .scene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .scene[data-room="kantin"]::before {
+    background: #eedac2 url("medya/ayse-dinliyor.jpg") center / cover no-repeat;
+    transition: opacity .28s ease;
+  }
+  .scene[data-room="kantin"][data-completed="false"]::before { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .scene[data-room="kantin"]::before { transition: none; }
+  }
+  .scene[data-room="kapi"] { --scene-position: 100% 0%; }
+  .scene[data-room="kapi-acik"] { --scene-position: 0% 100%; }
+  .scene[data-room="sinif"] { --scene-position: 100% 100%; }
+  .illustration:has(.scene[data-completed="true"]) { border-color: #3a8a64; box-shadow: 0 0 0 2px #c6dfc3; }
+  figcaption { padding: 9px 13px; color: #39574c; font-weight: 700; font-size: .86rem; }
+  .panel { padding: clamp(13px, 2vw, 22px); background: #fffdf6; border: 1px solid #e3dcca; border-radius: 19px; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(1.4rem, 3.4vw, 2rem); line-height: 1.1; letter-spacing: -.035em; }
+  .instruction { margin-top: 8px; color: #436257; font-size: .92rem; }
+  #activity { margin-top: 14px; }
+  .option { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; margin-top: 8px; }
+  .bubble { display: flex; align-items: center; gap: 9px; text-align: left; font-size: .91rem; font-weight: 750; padding: 7px 9px; background: #f0f5eb; }
+  .bubble:hover, .word:hover, .slot:hover, .quiet:hover { border-color: #497667; }
+  .listen-label { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; padding: 4px 7px; border-radius: 7px; color: white; background: #246353; font-size: .79rem; font-weight: 800; }
+  .bubble:hover .listen-label { background: #16483e; }
+  .play-symbol { font-size: .64rem; }
+  .bubble-caption { min-width: 0; overflow-wrap: anywhere; }
+  .words, .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 9px; }
+  .word, .slot { min-height: 37px; padding: 5px; overflow-wrap: anywhere; font-weight: 750; font-size: .88rem; }
+  .word { background: #fff0ce; cursor: grab; }
+  .word:disabled { opacity: .45; }
+  .slot { border-style: dashed; color: #5b7065; }
+  .slot.filled { color: #153835; border-style: solid; background: #e6f2e9; cursor: grab; }
+  .slot.over { outline: 2px solid #27957c; }
+  .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .primary { border: 0; border-radius: 10px; padding: 8px 13px; background: #16483e; color: white; font-weight: 750; }
+  .primary:disabled { opacity: .55; }
+  #feedback { margin-top: 10px; font-size: .88rem; font-weight: 700; color: #923c26; }
+  #feedback:empty { margin: 0; }
+  .discovery { margin: 12px 0; padding: 10px 11px; border-left: 3px solid #b46b35; background: #f8eed6; border-radius: 0 9px 9px 0; font-size: .89rem; }
+  .discovery strong { display: block; margin-bottom: 2px; }
+  .reply { font-weight: 800; color: #155743; margin-bottom: 8px; }
+  dialog { width: min(800px, calc(100% - 26px)); max-height: 94dvh; padding: 13px; border: 0; border-radius: 15px; background: #fffdf6; }
+  dialog::backdrop { background: #122b27ce; }
+  dialog form { text-align: right; margin-bottom: 8px; }
+  video { display: block; width: 100%; max-height: 75dvh; }
+  .video-stage { position: relative; }
+  .video-question { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; background: #122b27c4; }
+  .video-question-card { max-width: 100%; max-height: 100%; overflow: auto; padding: clamp(8px, 3vw, 20px); border-radius: 13px; background: #fffdf6; text-align: center; }
+  #confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    pointer-events: none;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: 0;
+    left: var(--left);
+    width: var(--size);
+    height: calc(var(--size) * .62);
+    border-radius: var(--radius);
+    background: var(--color);
+    animation: confetti-fall var(--duration) var(--delay) linear both;
+  }
+  @keyframes confetti-fall {
+    from { transform: translate3d(0, var(--start), 0) rotate(0); }
+    85% { opacity: 1; }
+    to { transform: translate3d(var(--drift), 105dvh, 0) rotate(var(--spin)); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .confetti-piece { top: var(--rest); transform: rotate(var(--spin)); animation: none; }
+  }
+  .video-question h2 { margin-bottom: 8px; font-size: clamp(1rem, 3.2vw, 1.45rem); line-height: 1.2; }
+  @media (max-width: 695px) {
+    main { width: min(520px, calc(100% - 18px)); }
+    .stage { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+    header { padding: 8px 0; gap: 7px; }
+    header img { width: 73px; }
+    header strong, .room { font-size: .77rem; }
+    .route { padding: 8px; gap: 4px; }
+    .quiet { padding-inline: 8px; }
+    .scene { width: min(100%, 48dvh); margin-inline: auto; }
+    figcaption { text-align: center; font-size: .79rem; padding: 5px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="1.svg" width="196" height="57" alt="">
+    <strong>Okulda Kültür Dedektifi</strong>
+    <button class="quiet" id="restart" type="button">Yeniden başla</button>
+  </header>
+  <nav class="route" aria-label="Okul haritası">
+    <div class="route-label"><span>Okul haritası</span><span id="score" aria-live="polite">0 / 3 görev</span></div>
+    <div class="map" id="map">
+      <button class="room" data-stop="0" type="button"><span class="room-icon" aria-hidden="true">●</span>Kantin</button>
+      <button class="room" data-stop="1" type="button"><span class="room-icon" aria-hidden="true">●</span>Sınıf kapısı</button>
+      <button class="room" data-stop="2" type="button"><span class="room-icon" aria-hidden="true">●</span>Sınıf</button>
+    </div>
+  </nav>
+  <div class="stage">
+    <figure class="illustration">
+      <div id="scene" class="scene" role="img"></div>
+      <figcaption id="caption"></figcaption>
+    </figure>
+    <section class="panel" aria-labelledby="heading">
+      <h1 id="heading" tabindex="-1"></h1>
+      <p id="instruction" class="instruction"></p>
+      <div id="activity"></div>
+      <p id="feedback" role="status"></p>
+    </section>
+  </div>
+</main>
+<dialog id="video-dialog" aria-label="Hitap biçimleri videosu">
+  <form method="dialog"><button class="quiet">Oyuna dön</button></form>
+  <div class="video-stage">
+    <video id="video" tabindex="0" controls playsinline preload="none" src="1.mp4" aria-label="Hitap biçimleri videosu"></video>
+    <section id="video-question" class="video-question" aria-labelledby="video-question-title" hidden>
+      <div class="video-question-card">
+        <h2 id="video-question-title">Kime “sen”, kime “siz” diye hitap ederiz?</h2>
+        <button id="question-done" class="primary" type="button" aria-describedby="video-question-title">Tamam, cevapladım</button>
+      </div>
+    </section>
+  </div>
+  <div id="confetti" popover="manual" aria-hidden="true" hidden></div>
+</dialog>
+<script>
+  const stops = [
+    {
+      room: 'kantin', title: 'Kantinde Kültür Dedektifi',
+      caption: 'Kantinde görevli Ayşe’yle karşılaştın.',
+      description: 'Kantin tezgâhının arkasında öğrenciyi dinleyen Ayşe.',
+      instruction: 'Üç konuşma balonunu dinle. Kantin görevlisi Ayşe Hanım’a nasıl hitap edersin?',
+      options: [
+        { text: 'Günaydın, Ayşe abla!', file: 'ayse' },
+        { text: 'Günaydın, arkadaşım!', file: 'arkadas' },
+        { text: 'Günaydın, öğretmenim!', file: 'ogretmen' },
+      ],
+      correct: 0, reply: 'Günaydın! Hoş geldin.', replyFile: 'ayse-yanit',
+      discovery: 'Türk kültüründe abi, abla, amca ve teyze gibi akrabalık sözcükleri aile dışındaki kişilere hitap ederken de kullanılabilir.',
+    },
+    {
+      room: 'kapi', title: 'Sınıfın Kapısında',
+      caption: 'Derse geç kaldın. Kapının önünde bekliyorsun.',
+      description: 'Sınıfın kapısı kapalı, öğrenci koridorda bekliyor.',
+      instruction: 'Kapıdan girmek için ifadeleri sırayla kutulara sürükle. Kartlara dokunarak da sıralayabilirsin.',
+      reply: 'Buyurun.', replyFile: 'buyurun',
+      discovery: 'Derse geç kaldığında özür dileyebilir, öğretmenine saygıyla hitap edebilir ve içeri girmek için izin isteyebilirsin.',
+    },
+    {
+      room: 'sinif', title: 'Sınıfta Bir Rica',
+      caption: 'Yazı yazacaksın. Yanındaki arkadaşında bir kalem var.',
+      description: 'Sınıfta iki öğrenci sırada oturuyor. Arkadaşının elinde bir kalem var.',
+      instruction: 'Balonları dinle. Arkadaşından kalem istemek için uygun ifadeyi seç.',
+      options: [
+        { text: 'Kalemini alıyorum.', file: 'kalem-al' },
+        { text: 'Kalemini kullanabilir miyim, lütfen?', file: 'kalem-iste' },
+        { text: 'Kalemini ver.', file: 'kalem-ver' },
+      ],
+      correct: 1, reply: 'Tabii, buyur.', replyFile: 'kalem-yanit',
+      discovery: 'Bir şey isterken “lütfen”, isteğin karşılandığında “teşekkür ederim” diyebilirsin.',
+    },
+  ];
+  const phrases = ['Özür dilerim', 'öğretmenim', 'girebilir', 'miyim?'];
+  const shuffled = [2, 0, 3, 1];
+  const solved = new Set();
+  const byId = id => document.getElementById(id);
+  const activity = byId('activity');
+  const feedback = byId('feedback');
+  const heading = byId('heading');
+  const scene = byId('scene');
+  const videoDialog = byId('video-dialog');
+  const video = byId('video');
+  const videoQuestion = byId('video-question');
+  const questionDone = byId('question-done');
+  const questionTime = 32;
+  const confetti = byId('confetti');
+  let confettiTimer;
+  let questionAnswered = false;
+  const sound = new Audio();
+  let active = 0;
+  let slots = Array(4).fill(null);
+  let afterSpeech = null;
+  let audioRequest = 0;
+
+  function stopListening() {
+    audioRequest++;
+    afterSpeech = null;
+    sound.pause();
+  }
+
+  function finishSpeech() {
+    const callback = afterSpeech;
+    afterSpeech = null;
+    callback?.();
+  }
+
+  sound.addEventListener('ended', () => {
+    if (sound.ended) finishSpeech();
+  });
+
+  function listen(file, onEnd = null) {
+    stopListening();
+    const request = audioRequest;
+    afterSpeech = onEnd;
+    sound.src = 'medya/' + file + '.wav';
+    sound.play().catch(error => {
+      if (request !== audioRequest || error.name === 'AbortError') return;
+      if (afterSpeech) finishSpeech();
+      else feedback.textContent = 'Ses çalınamadı. Dinle düğmesini tekrar dene.';
+    });
+  }
+
+  function renderMap() {
+    byId('score').textContent = solved.size + ' / 3 görev';
+    for (const button of byId('map').querySelectorAll('[data-stop]')) {
+      const index = Number(button.dataset.stop);
+      button.disabled = index > solved.size;
+      button.querySelector('.room-icon').textContent = solved.has(index) ? '✓' : '●';
+      if (index === active) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    }
+  }
+
+  function visit(index, focus = true) {
+    if (index > solved.size || !stops[index]) return;
+    stopListening();
+    active = index;
+    slots.fill(null);
+    render();
+    if (focus) heading.focus();
+  }
+
+  function playButton(file, caption) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'bubble';
+    button.innerHTML = '<span class="listen-label"><span class="play-symbol" aria-hidden="true">▶</span> Dinle</span>' +
+      '<span class="bubble-caption"></span>';
+    button.lastElementChild.textContent = caption;
+    button.addEventListener('click', () => listen(file));
+    return button;
+  }
+
+  function complete() {
+    solved.add(active);
+    const stop = stops[active];
+    render();
+    listen(stop.replyFile);
+    activity.querySelector('.bubble').focus();
+  }
+
+  function renderOptions(stop) {
+    stop.options.forEach((option, index) => {
+      const row = document.createElement('div');
+      row.className = 'option';
+      const play = playButton(option.file, option.text);
+      const choose = document.createElement('button');
+      choose.type = 'button';
+      choose.className = 'quiet';
+      choose.textContent = 'Seç';
+      choose.setAttribute('aria-label', 'Seç: ' + option.text);
+      choose.addEventListener('click', () => {
+        if (index !== stop.correct) {
+          feedback.textContent = 'Bir daha dinle ve bu kişiye uygun ifadeyi seç.';
+          return;
+        }
+        if (stop.room === 'kantin') {
+          for (const button of activity.querySelectorAll('button')) button.disabled = true;
+          feedback.textContent = '';
+          listen(option.file, complete);
+          return;
+        }
+        complete();
+      });
+      row.append(play, choose);
+      activity.append(row);
+    });
+  }
+
+  function moveWord(word, destination) {
+    if (!Number.isInteger(word) || word < 0 || word >= phrases.length) return;
+    const origin = slots.indexOf(word);
+    if (origin >= 0) slots[origin] = slots[destination];
+    slots[destination] = word;
+    renderOrder();
+    activity.querySelectorAll('.slot')[destination].focus();
+  }
+
+  function draggable(button, word) {
+    button.draggable = true;
+    button.addEventListener('dragstart', event => {
+      event.dataTransfer.setData('application/x-okul-word', String(word));
+      event.dataTransfer.effectAllowed = 'move';
+    });
+  }
+
+  function renderOrder() {
+    feedback.textContent = '';
+    activity.innerHTML = '<div class="words" role="group" aria-label="Cümle parçaları"></div>' +
+      '<div class="slots" role="group" aria-label="Cümle sırası"></div>' +
+      '<div class="actions"><button class="quiet" type="button">Temizle</button><button class="primary" type="button">Kontrol et</button></div>';
+    const wordList = activity.querySelector('.words');
+    const slotList = activity.querySelector('.slots');
+    for (const word of shuffled) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'word';
+      button.textContent = phrases[word];
+      button.disabled = slots.includes(word);
+      draggable(button, word);
+      button.addEventListener('click', () => {
+        const free = slots.indexOf(null);
+        if (free >= 0) moveWord(word, free);
+      });
+      wordList.append(button);
+    }
+    slots.forEach((word, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = word === null ? 'slot' : 'slot filled';
+      button.textContent = word === null ? String(index + 1) : phrases[word];
+      button.setAttribute('aria-label', (index + 1) + '. kutu, ' + (word === null ? 'boş' : phrases[word] + ', kaldır'));
+      if (word !== null) draggable(button, word);
+      button.addEventListener('click', () => {
+        if (slots[index] === null) return;
+        slots[index] = null;
+        renderOrder();
+        activity.querySelectorAll('.word')[shuffled.indexOf(word)].focus();
+      });
+      button.addEventListener('dragover', event => {
+        if (!event.dataTransfer.types.includes('application/x-okul-word')) return;
+        event.preventDefault();
+        button.classList.add('over');
+      });
+      button.addEventListener('dragleave', () => button.classList.remove('over'));
+      button.addEventListener('drop', event => {
+        event.preventDefault();
+        button.classList.remove('over');
+        const value = event.dataTransfer.getData('application/x-okul-word');
+        if (value !== '') moveWord(Number(value), index);
+      });
+      slotList.append(button);
+    });
+    activity.querySelector('.quiet').addEventListener('click', () => {
+      slots.fill(null);
+      renderOrder();
+      activity.querySelector('.word').focus();
+    });
+    const check = activity.querySelector('.primary');
+    check.disabled = slots.includes(null);
+    check.addEventListener('click', () => {
+      const order = slots.join(',');
+      if (order === '0,1,2,3' || order === '1,0,2,3') complete();
+      else feedback.textContent = 'Cümle henüz tamam olmadı. Kartların sırasını değiştirip tekrar dene.';
+    });
+  }
+
+  function renderSuccess(stop) {
+    activity.innerHTML = '<p class="reply"></p><div class="actions"></div>' +
+      '<p class="discovery"><strong>Kültürel keşif</strong><span></span></p>' +
+      '<button class="primary" type="button"></button>';
+    activity.querySelector('.reply').textContent = '✓ ' + (active === 1 ? 'Kapı açıldı!' : 'Doğru seçim!');
+    const actions = activity.querySelector('.actions');
+    actions.append(playButton(stop.replyFile, stop.reply));
+    if (active === 1) actions.append(playButton('izin', 'Örnek cümle'));
+    activity.querySelector('.discovery span').textContent = stop.discovery;
+    const next = activity.querySelector('.primary');
+    next.textContent = active === 2 ? 'Videoyu izle' : active === 0 ? 'Sınıf kapısına git' : 'Sınıfa gir';
+    next.addEventListener('click', () => {
+      if (active < 2) {
+        visit(active + 1);
+      } else {
+        sound.pause();
+        videoDialog.showModal();
+        if (videoQuestion.hidden) video.play().catch(() => {});
+        else questionDone.focus();
+      }
+    });
+    if (active === 2) byId('instruction').textContent = 'Üç görevi de tamamladın!';
+  }
+
+  function render() {
+    const stop = stops[active];
+    const done = solved.has(active);
+    const open = active === 1 && done;
+    renderMap();
+    heading.textContent = stop.title;
+    byId('instruction').textContent = stop.instruction;
+    byId('caption').textContent = open ? 'Öğretmenin seni sınıfa buyur etti.' : active === 0 && done ? 'Ayşe abla gülümseyerek selamına karşılık verdi.' : stop.caption;
+    scene.dataset.room = open ? 'kapi-acik' : stop.room;
+    scene.dataset.completed = String(done);
+    const description = open
+      ? 'Açık kapıda öğretmen, öğrenciyi sınıfa davet ediyor.'
+      : active === 0 && done ? 'Ayşe abla gülümsüyor ve öğrenciye el sallıyor.' : stop.description;
+    scene.setAttribute('aria-label', description);
+    feedback.textContent = '';
+    activity.replaceChildren();
+    if (done) renderSuccess(stop);
+    else if (stop.options) renderOptions(stop);
+    else renderOrder();
+  }
+
+  for (const button of byId('map').querySelectorAll('[data-stop]')) {
+    button.addEventListener('click', () => visit(Number(button.dataset.stop)));
+  }
+  function clearConfetti() {
+    clearTimeout(confettiTimer);
+    if (confetti.hidePopover && confetti.matches(':popover-open')) confetti.hidePopover();
+    confetti.hidden = true;
+    confetti.replaceChildren();
+  }
+
+  function celebrateCompletion() {
+    clearConfetti();
+    const colors = ['#ffca3a', '#ff597e', '#45d8a6', '#9b75ff', '#47c5ff', '#ff903b'];
+    const pieces = Array.from({ length: 128 }, (_, index) => {
+      const piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      piece.style.setProperty('--left', ((index + Math.random()) / 128 * 100) + '%');
+      piece.style.setProperty('--start', (-31 + Math.random() * 65) + 'dvh');
+      piece.style.setProperty('--rest', (Math.random() * 100) + '%');
+      piece.style.setProperty('--size', (5 + Math.random() * 8) + 'px');
+      piece.style.setProperty('--radius', index % 3 === 0 ? '50%' : '1px');
+      piece.style.setProperty('--color', colors[index % colors.length]);
+      piece.style.setProperty('--drift', (-16 + Math.random() * 32) + 'vw');
+      piece.style.setProperty('--spin', (Math.random() * 1080 - 540) + 'deg');
+      piece.style.setProperty('--delay', (Math.random() * .35) + 's');
+      piece.style.setProperty('--duration', (1.45 + Math.random() * 1.1) + 's');
+      return piece;
+    });
+    confetti.replaceChildren(...pieces);
+    confetti.hidden = false;
+    confetti.showPopover?.();
+    confettiTimer = setTimeout(clearConfetti, 3000);
+  }
+
+  function showVideoQuestion() {
+    if (!videoDialog.open || questionAnswered || !(video.currentTime >= questionTime)) return;
+    video.pause();
+    if (!videoQuestion.hidden) return;
+    video.currentTime = questionTime;
+    video.controls = false;
+    video.inert = true;
+    videoQuestion.hidden = false;
+    if (document.fullscreenElement === video) document.exitFullscreen().catch(() => {});
+    questionDone.focus();
+  }
+
+  function hideVideoQuestion() {
+    videoQuestion.hidden = true;
+    video.controls = true;
+    video.inert = false;
+  }
+
+  byId('restart').addEventListener('click', () => {
+    solved.clear();
+    questionAnswered = false;
+    hideVideoQuestion();
+    if (video.currentTime > 0) video.currentTime = 0;
+    visit(0);
+  });
+  videoDialog.addEventListener('close', () => {
+    video.pause();
+    clearConfetti();
+  });
+  video.addEventListener('ended', () => {
+    if (videoDialog.open && questionAnswered) celebrateCompletion();
+  });
+  video.addEventListener('timeupdate', showVideoQuestion);
+  video.addEventListener('play', showVideoQuestion);
+  questionDone.addEventListener('click', () => {
+    questionAnswered = true;
+    hideVideoQuestion();
+    video.focus();
+    video.play().catch(() => {});
+  });
+  visit(0, false);
+</script>
+</body>
+</html>

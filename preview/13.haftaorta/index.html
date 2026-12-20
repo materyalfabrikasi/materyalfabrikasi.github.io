@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1e7">
+  <title>Sınıfta İletişim Dedektifi</title>
+  <link rel="stylesheet" href="oyun.css">
+  <script src="oyun.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="site-header">
+      <img class="logo" src="1.svg" alt="Ülkem Yanımda">
+      <div class="header-tools">
+        <button id="captions" class="toggle" type="button" aria-pressed="true">Altyazı <span aria-hidden="true">✓</span></button>
+        <button id="sound" class="toggle" type="button" aria-pressed="true">Ses <span aria-hidden="true">✓</span></button>
+      </div>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <p class="level">Sınıf dili</p>
+        <h1 id="title">Sınıfta İletişim <em>Dedektifi</em></h1>
+        <p>Önce “Sahneyi başlat” düğmesine bas. Birinci sahneyi bitirince “Sonraki sahne” düğmesine bas. İkinci sahneyi de tamamla. Ardından “Videoya geç” düğmesine bas ve videoyu izle. Video durduğunda ekrandaki soruyu yanıtla.</p>
+      </section>
+
+      <nav class="scenes" aria-label="Oyun aşamaları">
+        <button type="button" data-scene="0" aria-current="step"><span>1</span><strong>Sözümü Kesme!</strong></button>
+        <button type="button" data-scene="1" disabled><span>2</span><strong>Herkes Aynı Anda Konuşuyor!</strong></button>
+        <button id="video-stage" type="button" disabled><span>3</span><strong>Video ve soru</strong></button>
+      </nav>
+
+      <div class="activity">
+        <section id="game" class="game" aria-label="Oyun alanı">
+          <div class="theater">
+            <div id="stage" class="stage" data-scene="1" data-phase="ready" role="group" aria-label="Sınıf ve öğrenciler">
+              <div class="board-note" aria-hidden="true">
+                <span>Grup çalışması</span>
+                <i></i>
+              </div>
+              <div id="speech" class="speech" hidden></div>
+              <div id="stamps" class="stamps" aria-hidden="true"></div>
+              <div class="students">
+                <button class="student elif" data-person="elif" type="button" disabled>
+                  <img src="medya/elif.webp" alt="" draggable="false"><span>Elif</span>
+                </button>
+                <button class="student can" data-person="can" type="button" disabled>
+                  <img src="medya/can.webp" alt="" draggable="false"><span>Can</span>
+                </button>
+                <button class="student zeynep" data-person="zeynep" type="button" disabled>
+                  <img src="medya/zeynep.webp" alt="" draggable="false"><span>Zeynep</span>
+                </button>
+              </div>
+            </div>
+            <div class="theater-footer">
+              <span id="sceneState"><i></i><span>Sahneye hazır</span></span>
+              <button id="replay" type="button" hidden>↻ <span>Sahneyi yeniden dinle</span></button>
+            </div>
+          </div>
+
+          <aside class="brief" aria-labelledby="sceneTitle">
+            <div class="brief-top">
+              <span id="sceneLabel">Sahne 1 / 2</span>
+              <span id="progressText" aria-live="polite">0 / 2 çözüldü</span>
+            </div>
+            <h2 id="sceneTitle" tabindex="-1">Sözümü Kesme!</h2>
+            <div class="rule"></div>
+            <p id="prompt" class="prompt">Elif ve arkadaşları kelime öğrenme yöntemlerini konuşuyor.</p>
+            <p id="hint" class="hint" role="status">Diyaloğu dinlemek için sahneyi başlat.</p>
+            <div id="choices" class="choices" hidden>
+              <button type="button" data-choice="1">Bir şey ekleyebilir miyim?</button>
+              <button type="button" data-choice="0">Artık sus!</button>
+              <button type="button" data-choice="0">Beni dinle!</button>
+            </div>
+            <ol id="turns" class="turns" aria-label="Konuşma sırası" hidden></ol>
+            <button id="primary" class="primary" type="button">Sahneyi başlat <span aria-hidden="true">▶</span></button>
+          </aside>
+        </section>
+
+        <section id="video-intro" class="completion" aria-labelledby="video-intro-title" hidden>
+          <div class="completion-content">
+            <h2 id="video-intro-title" tabindex="-1">İki sahne tamamlandı!</h2>
+            <p>Önce “Videoya geç” düğmesine bas ve videoyu izle. Video durduğunda “lütfen” ve “rica ederim” ile ilgili soruyu yanıtla.</p>
+            <button id="start-video" class="primary" type="button">Videoya geç <span aria-hidden="true">▶</span></button>
+          </div>
+        </section>
+
+        <section id="video-panel" class="video-panel" aria-labelledby="video-title" hidden>
+          <div class="video-head">
+            <h2 id="video-title" tabindex="-1">Sınıfta iletişim</h2>
+            <p>Önce videoyu izle. Video durduğunda ekrandaki soruyu yanıtla. Ardından “Tamam, cevapladım” düğmesine bas.</p>
+          </div>
+          <div class="video-frame">
+            <video id="video" src="1.mp4" preload="metadata" playsinline controls
+                   controlslist="nofullscreen noremoteplayback" disablepictureinpicture
+                   aria-label="Sınıfta iletişim videosu"></video>
+            <section id="video-question" class="video-question" aria-labelledby="video-question-title" hidden>
+              <div class="question-card">
+                <p class="level">Bir düşün</p>
+                <h3 id="video-question-title">“Lütfen” ve “rica ederim” ifadelerini hangi durumlarda kullanırsın?</h3>
+                <p>Önce her ifade için bir örnek ver. Ardından videoyu sürdürmek için “Tamam, cevapladım” düğmesine bas.</p>
+                <button id="question-done" class="primary" type="button" aria-describedby="video-question-title">Tamam, cevapladım</button>
+              </div>
+            </section>
+          </div>
+          <div id="video-recovery" class="video-recovery" hidden>
+            <p id="video-status" role="status"></p>
+            <button id="video-play" class="primary" type="button">Videoyu oynat <span aria-hidden="true">▶</span></button>
+          </div>
+        </section>
+
+        <section id="completion" class="completion" aria-labelledby="completion-title" hidden>
+          <div class="completion-content">
+            <h2 id="completion-title" tabindex="-1">Tebrikler!</h2>
+            <p>İki sahneyi çözdün ve videodaki soruyu yanıtladın.</p>
+            <button id="restart" class="primary" type="button">Baştan oyna <span aria-hidden="true">↻</span></button>
+          </div>
+        </section>
+
+        <div id="confetti" class="confetti" aria-hidden="true"></div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
