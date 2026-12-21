@@ -747,6 +747,31 @@ body::after{background:#E3EEF9!important}
 .tch .aheld .ait{width:96px;height:96px}
 .tch .aheld .ait img{width:100%;height:100%;object-fit:contain}
 .bubs{z-index:8}
+.titems .ait{width:84px;height:84px}
+.titems .ait img{width:100%;height:100%;object-fit:contain}
+
+/* Doğru Sözü Yerleştir */
+.mcards{position:absolute;left:0;right:0;top:96px;display:flex;justify-content:center;gap:40px;z-index:5;pointer-events:none}
+.mcard{width:252px;height:262px;background:#fff;border-radius:18px;box-shadow:0 8px 0 rgba(31,42,68,.15);position:relative;transform:rotate(var(--r));transition:transform .3s,box-shadow .3s;pointer-events:auto}
+.mcard .tape{position:absolute;left:50%;top:-12px;width:70px;height:24px;margin-left:-35px;background:rgba(255,226,150,.85);transform:rotate(-3deg);border-radius:3px}
+.mcard .pic{position:absolute;left:10px;right:10px;top:10px;height:186px;border-radius:12px;background:#FFF4E2;overflow:hidden}
+.mcard .pic .mk{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:96%}
+.mcard .pic .mdoor{position:absolute;bottom:0;left:8%;height:92%}
+.mcard .pic .mq{position:absolute;right:10px;top:10px;width:52px;height:52px}
+.mcard .slot{position:absolute;left:8px;right:8px;bottom:8px;height:50px;border:3px dashed #C9B9A0;border-radius:24px;display:flex;align-items:center;justify-content:center}
+.mcard.over{transform:rotate(0) scale(1.05);box-shadow:0 0 0 7px #FFE27A,0 8px 0 rgba(31,42,68,.15)}
+.mcard.on{box-shadow:0 0 0 8px #FFE27A,0 8px 0 rgba(31,42,68,.15)}
+.mcard.done{transform:rotate(0)}
+.mcard.done .slot{border-color:transparent}
+.mbubs{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:12px;z-index:8}
+.mbub{position:relative;display:flex;align-items:center;gap:10px;padding:7px 16px 7px 8px;background:#fff;border:5px solid #3B82D6;border-radius:30px;font-weight:800;font-size:22px;color:#1F2A44;white-space:nowrap;cursor:grab;touch-action:none;user-select:none;box-shadow:0 6px 0 rgba(31,42,68,.18);animation:bubin .45s cubic-bezier(.3,1.5,.5,1) both}
+.mbub:nth-child(2){border-color:#F08A24;animation-delay:.1s}.mbub:nth-child(3){border-color:#E5453A;animation-delay:.2s}
+.mbub .bic{flex:none;width:34px;height:34px;border-radius:50%;background:#EAF3FB;color:#3B82D6;display:flex;align-items:center;justify-content:center}
+.mbub .bic svg{width:22px;height:22px}
+.mbub.drag{position:absolute;z-index:40;cursor:grabbing;transform:scale(1.06);box-shadow:0 14px 20px rgba(31,42,68,.25);animation:none}
+.mbub.placed{font-size:17px;padding:2px 10px 2px 4px;border-width:3px;gap:4px;box-shadow:none;cursor:default;animation:none;transform:none}
+.mbub.placed .bic{width:26px;height:26px}.mbub.placed .bic svg{width:16px;height:16px}
+.mph{flex:none}
 
 </style>
 </head>
@@ -1213,7 +1238,7 @@ body::after{background:#E3EEF9!important}
   <div class="bar"><button class="adchip" id="adChip" title="Adı değiştir" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="#FF6B57"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z" fill="#FF6B57"/></svg><span id="adChipT"></span></button><div class="sp"></div><button class="round" id="noteBtn" title="Öğretmen notlarını göster / gizle (N)"><svg><use href="#ic-eye"/></svg></button><button class="round" id="fullBtn" title="Tam ekran"><svg><use href="#ic-full"/></svg></button></div>
   <div class="h2hero">
     <svg viewBox="0 0 200 200"><use href="#i-nazik" width="200" height="200"/></svg>
-    <div><h1>Nazik Sözler</h1><p>Sen Olsan Ne Dersin? · Tekrar Eder misiniz? · İzin ve Yardım</p></div>
+    <div><h1>Nazik Sözler</h1><p>Sen Olsan Ne Dersin? · Doğru Sözü Yerleştir · İzin ve Yardım</p></div>
   </div>
   <div class="acts" id="acts"></div>
   <button class="btn restart" id="restartBtn">Baştan başla</button>
@@ -1233,17 +1258,14 @@ body::after{background:#E3EEF9!important}
     </div>
   </div>
 </section>
-<!-- ===== 2) TEKRAR EDER MİSİNİZ? ===== -->
+<!-- ===== 2) DOĞRU SÖZÜ YERLEŞTİR ===== -->
 <section class="screen" id="tekrar">
-  <div class="bar"><button class="round" data-go="home"><svg><use href="#ic-home"/></svg></button><h2>Tekrar Eder misiniz?</h2><div class="sp"></div><div class="prog" id="tprog"></div><span class="chip">Dinleyin, doğru sözü seçin, sonra yapın</span></div>
+  <div class="bar"><button class="round" data-go="home"><svg><use href="#ic-home"/></svg></button><h2>Doğru Sözü Yerleştir</h2><div class="sp"></div><div class="prog" id="tprog"></div><span class="chip">Balonu dinleyin, doğru resme taşıyın</span></div>
   <div class="gw8">
-    <div class="ask"><button class="speak" id="tspeak" title="Tekrar dinle"><svg><use href="#ic-sound"/></svg></button><span id="ttext">Dinle ve göster.</span></div>
+    <div class="ask"><button class="speak" id="tspeak" title="Tekrar dinle"><svg><use href="#ic-sound"/></svg></button><span id="ttext">Yerine taşı!</span></div>
     <div class="scene9" id="tscene"><img class="sbg9" src="gorsel/sinif3.jpg" alt=""><div class="amb"><i class="ray r1"></i><i class="ray r2"></i><b style="--x:120px;--y:180px;--d:9s;--t:0s"></b><b style="--x:220px;--y:260px;--d:11s;--t:-3s"></b><b style="--x:300px;--y:150px;--d:10s;--t:-6s"></b><b style="--x:180px;--y:330px;--d:12s;--t:-2s"></b><b style="--x:380px;--y:240px;--d:9s;--t:-7s"></b><b style="--x:260px;--y:90px;--d:13s;--t:-4s"></b><b style="--x:420px;--y:330px;--d:10s;--t:-1s"></b><b style="--x:150px;--y:420px;--d:11s;--t:-8s"></b></div><div class="swapfx"></div>
-      <div class="noise" id="tnoise"><i></i><i></i><i></i></div>
-      <img class="tsira" id="tsira" src="gorsel/sira.png" alt=""><div class="titems" id="titems"></div>
-      <div class="ksh" id="tkidsh"></div><img class="kid10" id="tkid" src="gorsel/k-kar.png" alt="">
-      <div class="tch away" id="thand"><img src="gorsel/ogretmen.png" alt="" draggable="false"><div class="aheld" id="theld"></div></div>
-      <div class="bubs" id="tbubs"></div>
+      <div class="mcards" id="mcards"></div>
+      <div class="mbubs" id="mbubs"></div>
     </div>
   </div>
 </section>
@@ -1298,12 +1320,12 @@ body::after{background:#E3EEF9!important}
 <div id="wipe"></div>
 
 <script>
-const CLIPS=new Set(["acilis", "adin-ne", "aferin", "affedersiniz", "anlamadim", "dinle-ve-goster", "dokun-ve-dinle", "evet-gidebilirsin", "evet-lutfen", "g-lutfen-gel", "g-lutfen-kalemi-al", "g-lutfen-kitabi-al", "g-lutfen-silgiyi-ver", "g-lutfen-tahtaya-bak", "gidebilir-miyim", "harika", "kalem-ister-misin", "lutfen", "lutfen-gel", "lutfen-kalemi-al", "lutfen-kitabi-al", "lutfen-silgiyi-ver", "lutfen-tahtaya-bak", "ne-demeli", "onemli-degil", "rica-ederim", "sen-de-soyle", "sen-olsan-ne-dersin", "tabi", "tabii", "tekrar-dene", "tekrar-eder-misiniz", "tesekkur-ederim", "yardim-eder-misiniz"]);
+const CLIPS=new Set(["acilis", "adin-ne", "aferin", "affedersiniz", "anlamadim", "dinle-ve-goster", "dokun-ve-dinle", "evet-gidebilirsin", "evet-lutfen", "g-lutfen-gel", "g-lutfen-kalemi-al", "g-lutfen-kalemi-ver", "g-lutfen-kitabi-al", "g-lutfen-kitabi-al-masaya-koy", "g-lutfen-silgiyi-ver", "g-lutfen-tahtaya-bak", "gidebilir-miyim", "harika", "kalem-ister-misin", "lutfen", "lutfen-gel", "lutfen-kalemi-al", "lutfen-kalemi-ver", "lutfen-kitabi-al", "lutfen-kitabi-al-masaya-koy", "lutfen-silgiyi-ver", "lutfen-tahtaya-bak", "ne-demeli", "onemli-degil", "rica-ederim", "sen-de-soyle", "sen-olsan-ne-dersin", "tabi", "tabii", "tekrar-dene", "tekrar-eder-misiniz", "tesekkur-ederim", "yardim-eder-misiniz", "yerine-tasi"]);
 window.NOVIDEO=false;
 const ACTS=['demeli','tekrar','izin'];
-const TITLE={demeli:'Sen Olsan Ne Dersin?',tekrar:'Tekrar Eder misiniz?',izin:'İzin ve Yardım'};
+const TITLE={demeli:'Sen Olsan Ne Dersin?',tekrar:'Doğru Sözü Yerleştir',izin:'İzin ve Yardım'};
 const ICON={demeli:'i-demeli',tekrar:'i-tekrar',izin:'i-izin'};
-const INTRO={demeli:'Dokun ve dinle.',tekrar:'Dinle ve göster.',izin:'Dokun ve dinle.'};
+const INTRO={demeli:'Dokun ve dinle.',tekrar:'Yerine taşı!',izin:'Dokun ve dinle.'};
 const WCOL={home:'#3B82D6',demeli:'#3B82D6',tekrar:'#F08A24',izin:'#E5453A',son:'#3B82D6'};
 const START={demeli:()=>startDemeli(),tekrar:()=>startTekrar(),izin:()=>startIzin()};
 
@@ -1540,12 +1562,12 @@ const DR=[
   {k:'kalem',img:'kalem',ok:'Yardım eder misiniz?',no:'Teşekkür ederim.',rep:'Tabi.'},
   {k:'kitap',img:'kar',give:'kitap',ok:'Teşekkür ederim.',no:'Affedersiniz.',rep:'Rica ederim.'},
   {k:'carp',img:'carp',book:1,ok:'Affedersiniz.',no:'Lütfen.',rep:'Önemli değil.'},
-  {k:'anla',img:'anla',garble:'g lutfen tahtaya bak',clear:'Lütfen tahtaya bak.',ok:'Anlamadım.',no:'Teşekkür ederim.'},
+  {k:'anla',img:'anla',garble:'g lutfen gel',clear:'Lütfen gel.',ok:'Anlamadım.',no:'Teşekkür ederim.'},
   {k:'iste',img:'kar',hold:'kalem',ask:'Kalem ister misin?',ok:'Evet, lütfen.',no:'Affedersiniz.'}];
 let dRun=0,dLock=true,dQ=[],dqi=0,dMiss=0,dLast='Dokun ve dinle.',dPv=0,dGarble=null;
 function dHand(on){$('dhand').classList.toggle('away',!on)}
 async function dRound(){const run=dRun,r=dQ[dqi];dLock=true;dMiss=0;dGarble=null;clearSaid('dscene');swap('dscene');await wait(230);if(run!==dRun)return;$('dbubs').innerHTML='';$('dheld').innerHTML='';$('dthink').classList.remove('on');
-  kidS('dkid',r.img,{left:r.k==='carp'?20:60});
+  kidS('dkid',r.img,{left:r.k==='carp'?20:60,snap:true});
   if(r.give){const it=itemEl(r.give);$('dheld').appendChild(it);dHand(true);await wait(1100);if(run!==dRun)return;
     await flyTo(it,$('dkid'),'dscene',{dy:-20});if(run!==dRun)return;it.remove();kidS('dkid','tesekkur');dHand(false);await wait(500);if(run!==dRun)return}
   const bk=$('dbook');bk.className='dbook';
@@ -1562,7 +1584,7 @@ async function dTap(b){if(dLock||curScreen!=='demeli')return;ac();hush();dPv++;c
   b.classList.remove('pulse');b.classList.add('ok');$('dbubs').querySelectorAll('.bub10').forEach(x=>{if(x!==b)x.classList.add('fade')});
   spark(b,'dscene');sfx.win(dqi);confetti(16);await bubToKid(b,'dkid','dscene');if(run!==dRun)return;
   if(r.rep){await wait(250);await say9('dtext',r.rep);if(run!==dRun)return}
-  if(r.clear){await say9('dtext',r.clear);if(run!==dRun)return}
+  if(r.clear){await say9('dtext',r.clear);if(run!==dRun)return;clearSaid('dscene');await walkTo('dkid','kar',360,run);if(run!==dRun)return}
   if(r.book){const bk=$('dbook');bk.classList.add('up');await wait(800);if(run!==dRun)return;bk.className='dbook';dHand(false)}
   if(r.hold){$('dthink').classList.remove('on');const it=$('dheld').querySelector('.ait');if(it){await flyTo(it,$('dkid'),'dscene',{dy:-20});if(run!==dRun)return;it.remove()}dHand(false)}
   if(r.k==='kalem'||r.k==='carp'||r.k==='anla'||r.k==='iste')kidS('dkid','kar');happy('dkid');
@@ -1574,61 +1596,51 @@ async function startDemeli(){clearSaid('dscene');dRun++;dqi=0;dLock=true;const r
   kidS('dkid','kar',{left:60,snap:true,flip:false,op:1});prog9('dprog',DR.length,0);
   await introP;if(run!==dRun||curScreen!=='demeli')return;await wait(250);if(run!==dRun)return;dRound()}
 
-/* ===== 2) TEKRAR EDER MİSİNİZ? ===== */
-const TR=[
-  {g:'g lutfen gel',c:'Lütfen gel.',act:'gel'},
-  {g:'g lutfen kitabi al',c:'Lütfen kitabı al.',act:'al',it:'kitap'},
-  {g:'g lutfen silgiyi ver',c:'Lütfen silgiyi ver.',act:'ver',it:'silgi'},
-  {g:'g lutfen kalemi al',c:'Lütfen kalemi al.',act:'al',it:'kalem'}];
-let tAf=false,tRun=0,tLock=true,tqi=0,tMiss=0,tPhase='',tLast='Dinle ve göster.',tPv=0;
-function tHand(on){$('thand').classList.toggle('away',!on)}
-async function tGarble(){const run=tRun,r=TR[tqi];$('tnoise').classList.add('on');$('ttext').textContent='? ? ?';await sayP(r.g);$('tnoise').classList.remove('on');return run===tRun}
-async function tRound(){const run=tRun,r=TR[tqi];tLock=true;tMiss=0;tPhase='g';clearSaid('tscene');swap('tscene');await wait(230);if(run!==tRun)return;$('tbubs').innerHTML='';$('theld').innerHTML='';$('titems').innerHTML='';
-  kidS('tkid','kar',{left:60,snap:true,flip:false});$('tkid').classList.remove('hint','tgt','drop');
-  $('tsira').style.opacity=r.act==='gel'?0:1;
-  if(r.act==='al'){$('theld').appendChild(itemEl(r.it))}
-  if(r.act==='ver'){const it=itemEl(r.it);it.style.left='110px';it.style.top='-48px';$('titems').appendChild(it)}
-  if(r.act!=='gel'){tHand(true);await wait(800);if(run!==tRun)return}
-  await wait(300);if(!(await tGarble()))return;await wait(250);if(run!==tRun)return;
-  kidS('tkid','anla');tLast='Sen olsan ne dersin?';await say9('ttext',tLast);if(run!==tRun)return;
-  const bs=bubbles('tbubs',shuf9(['Tekrar eder misiniz?',tqi%2?'Teşekkür ederim.':'Affedersiniz.']),tTap);tLock=false;const pv=++tPv;
-  const live=()=>run===tRun&&pv===tPv&&curScreen==='tekrar'&&!tLock;preview(bs,live).then(()=>nudge(bs,live,'Sen olsan ne dersin?'))}
-async function tTap(b){if(tLock||tPhase!=='g'||curScreen!=='tekrar')return;ac();hush();tPv++;const run=tRun,r=TR[tqi];tLock=true;
-  b.classList.add('play');await sayP(b.dataset.t);b.classList.remove('play');if(run!==tRun)return;
-  if(b.dataset.t!=='Tekrar eder misiniz?'){sfx.no();shake9(b);hmm('tkid');tMiss++;await sayP('Tekrar dene.');if(run!==tRun)return;
-    if(tMiss>=2)$('tbubs').querySelectorAll('.bub10').forEach(x=>x.classList.toggle('pulse',x.dataset.t==='Tekrar eder misiniz?'));tLock=false;return}
-  b.classList.remove('pulse');b.classList.add('ok');$('tbubs').querySelectorAll('.bub10').forEach(x=>{if(x!==b)x.classList.add('fade')});sfx.chime&&sfx.chime();
-  await bubToKid(b,'tkid','tscene');if(run!==tRun)return;await say9('ttext','Tabi.');if(run!==tRun)return;$('tbubs').innerHTML='';clearSaid('tscene');
-  kidS('tkid','kar');tPhase='do';tLast=r.c;await say9('ttext',tLast);if(run!==tRun)return;
-  tLock=false;tArm()}
-function tArm(){const r=TR[tqi];
-  if(r.act==='gel'){$('tkid').classList.add('hint','tgt');return}
-  const it=(r.act==='al'?$('theld'):$('titems')).querySelector('.ait');if(it){it.classList.add('hint');tDrag(it,r.act==='al'?$('tsira'):$('thand'))}}
-function tDrag(d,target){let sx,sy,ox,oy,on=false,moved=false;
-  d.onpointerdown=e=>{if(tLock||tPhase!=='do')return;ac();hush();on=true;moved=false;sx=e.clientX;sy=e.clientY;ox=parseFloat(d.style.left)||0;oy=parseFloat(d.style.top)||0;
-    if(d.parentNode.id!=='titems'){const s=$('tscene').getBoundingClientRect(),r=d.getBoundingClientRect();$('tscene').appendChild(d);ox=(r.left-s.left)/stageS;oy=(r.top-s.top)/stageS;d.style.left=ox+'px';d.style.top=oy+'px';d.style.zIndex=20}
-    try{d.setPointerCapture(e.pointerId)}catch(_){}
-    d.classList.remove('hint','back');d.classList.add('drag');target.classList.add(target.id==='tkid'?'drop':'on')};
-  d.onpointermove=e=>{if(!on)return;const dx=(e.clientX-sx)/stageS,dy=(e.clientY-sy)/stageS;if(Math.abs(dx)+Math.abs(dy)>8)moved=true;d.style.left=(ox+dx)+'px';d.style.top=(oy+dy)+'px'};
-  const end=e=>{if(!on)return;on=false;d.classList.remove('drag');target.classList.remove('drop','on');
-    const r=target.getBoundingClientRect(),p=30;const hit=e.clientX>=r.left-p&&e.clientX<=r.right+p&&e.clientY>=r.top-p&&e.clientY<=r.bottom+p;
-    if(hit||!moved)tDone(d,target);else{d.classList.add('back');d.style.left=ox+'px';d.style.top=oy+'px';setTimeout(()=>{d.classList.remove('back');d.classList.add('hint')},400)}};
-  d.onpointerup=end;d.onpointercancel=end}
-$('tkid').onclick=async()=>{const r=TR[tqi];if(tLock||tPhase!=='do'||!r||r.act!=='gel'||curScreen!=='tekrar')return;ac();hush();const run=tRun;tLock=true;$('tkid').classList.remove('hint','tgt');
-  await walkTo('tkid','kar',380,run);if(run!==tRun)return;tFinish()};
-async function tDone(d,target){const run=tRun,r=TR[tqi];tLock=true;
-  if(target.id==='tsira'){$('titems').appendChild(d);d.style.zIndex='';d.style.left='110px';d.style.top='-48px';tHand(false);await wait(250);if(run!==tRun)return;
-    if(r.it==='kitap'){await say9('ttext','Teşekkür ederim.');if(run!==tRun)return;await say9('ttext','Rica ederim.');if(run!==tRun)return}
-  }else{const s=$('tscene').getBoundingClientRect();$('theld').appendChild(d);d.style.left='0px';d.style.top='0px';d.style.zIndex='';await wait(200);if(run!==tRun)return}
-  tFinish()}
-async function tFinish(){const run=tRun;tPhase='';spark($('tkid'),'tscene');sfx.win(tqi);confetti(16);happy('tkid');tqi++;starFly($('tkid'),'tprog',TR.length,tqi);
-  const r=TR[tqi-1];if(r.it!=='kitap'&&!tAf){tAf=true;await say9('ttext','Aferin!');if(run!==tRun)return}else{tAf=false;await wait(600)}tHand(false);await wait(700);if(run!==tRun)return;
-  if(tqi>=TR.length){sfx.fanfare();confetti(70);await say9('ttext','Harika!');if(run!==tRun)return;award('tekrar',700);return}
-  tRound()}
-$('tspeak').onclick=()=>{ac();hush();tPv++;if(tPhase==='g'&&!$('tbubs').children.length)tGarble();else sayP(tLast)};
-async function startTekrar(){clearSaid('tscene');tAf=false;tRun++;tqi=0;tLock=true;tPhase='';const run=tRun;tLast='Dinle ve göster.';$('ttext').textContent=tLast;$('tbubs').innerHTML='';$('theld').innerHTML='';$('titems').innerHTML='';tHand(false);
-  $('tsira').style.opacity=0;kidS('tkid','kar',{left:60,snap:true,flip:false,op:1});prog9('tprog',TR.length,0);
-  await introP;if(run!==tRun||curScreen!=='tekrar')return;await wait(250);if(run!==tRun)return;tRound()}
+/* ===== 2) DOĞRU SÖZÜ YERLEŞTİR ===== */
+const MR=[
+  [{t:'Yardım eder misiniz?',pic:'kalem'},{t:'Gidebilir miyim?',pic:'kapi'},{t:'Tekrar eder misiniz?',pic:'anla'}],
+  [{t:'Teşekkür ederim.',pic:'tesekkur'},{t:'Affedersiniz.',pic:'carp'},{t:'Anlamadım.',pic:'anla'}]];
+const MTOT=MR.reduce((a,r)=>a+r.length,0);
+let tRun=0,tLock=true,tRound9=0,tDone=0,tLast='Yerine taşı!',tMiss={};
+function mPic(p){
+  if(p==='kapi')return '<img class="mdoor" src="gorsel/kapi.png" alt=""><img class="mk" src="gorsel/k-izin.png" alt="" style="left:62%">';
+  if(p==='anla')return '<img class="mk" src="gorsel/k-anla.png" alt=""><svg class="mq" viewBox="0 0 100 100"><use href="#o-soru"/></svg>';
+  if(p==='carp')return '<img class="mk" src="gorsel/k-carp.png" alt="" style="height:90%">';
+  return '<img class="mk" src="gorsel/k-'+p+'.png" alt="">'}
+async function mStart(){const run=tRun,r=MR[tRound9];tLock=true;tMiss={};swap('tscene');await wait(230);if(run!==tRun)return;
+  const rots=[-2.5,1.5,-1];
+  $('mcards').innerHTML=shuf9(r).map((c,i)=>`<div class="mcard" data-t="${c.t}" style="--r:${rots[i]}deg"><i class="tape"></i><div class="pic">${mPic(c.pic)}</div><div class="slot"></div></div>`).join('');
+  $('mbubs').innerHTML='';shuf9(r).forEach(c=>{const b=document.createElement('div');b.className='mbub';b.dataset.t=c.t;b.innerHTML=bubHtml(c.t);$('mbubs').appendChild(b);mDrag(b)});
+  await wait(400);if(run!==tRun)return;
+  tLast='Yerine taşı!';await say9('ttext',tLast);if(run!==tRun)return;tLock=false}
+function mDrag(b){let on=false,moved=false,sx,sy,ox,oy,ph=null;
+  b.onpointerdown=e=>{if(tLock||b.classList.contains('placed')||curScreen!=='tekrar')return;ac();hush();on=true;moved=false;sx=e.clientX;sy=e.clientY;
+    sayP(b.dataset.t);
+    if((tMiss[b.dataset.t]||0)>=2){const c=[...document.querySelectorAll('.mcard')].find(c=>c.dataset.t===b.dataset.t);c&&c.classList.add('on')}
+    const s=$('tscene').getBoundingClientRect(),r=b.getBoundingClientRect();
+    ph=document.createElement('div');ph.className='mph';ph.style.width=(r.width/stageS)+'px';ph.style.height=(r.height/stageS)+'px';b.parentNode.insertBefore(ph,b);
+    $('tscene').appendChild(b);ox=(r.left-s.left)/stageS;oy=(r.top-s.top)/stageS;b.style.left=ox+'px';b.style.top=oy+'px';b.classList.add('drag');
+    try{b.setPointerCapture(e.pointerId)}catch(_){}};
+  b.onpointermove=e=>{if(!on)return;const dx=(e.clientX-sx)/stageS,dy=(e.clientY-sy)/stageS;if(Math.abs(dx)+Math.abs(dy)>8)moved=true;b.style.left=(ox+dx)+'px';b.style.top=(oy+dy)+'px';
+    document.querySelectorAll('.mcard').forEach(c=>{const r=c.getBoundingClientRect();c.classList.toggle('over',e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)})};
+  const back=()=>{b.classList.remove('drag');b.style.left='';b.style.top='';if(ph){ph.replaceWith(b);ph=null}};
+  const end=async e=>{if(!on)return;on=false;document.querySelectorAll('.mcard').forEach(c=>c.classList.remove('over','on'));
+    if(!moved){back();return}
+    const c=[...document.querySelectorAll('.mcard:not(.done)')].find(c=>{const r=c.getBoundingClientRect();return e.clientX>r.left-10&&e.clientX<r.right+10&&e.clientY>r.top-10&&e.clientY<r.bottom+10});
+    if(!c){back();return}
+    if(c.dataset.t!==b.dataset.t){tMiss[b.dataset.t]=(tMiss[b.dataset.t]||0)+1;sfx.no();shake9(c);back();hush();await sayP('Tekrar dene.');return}
+    const run=tRun;b.classList.remove('drag');b.classList.add('placed');b.style.left='';b.style.top='';c.querySelector('.slot').appendChild(b);if(ph){ph.remove();ph=null}
+    c.classList.add('done');spark(c,'tscene');sfx.win(tDone);confetti(12);tDone++;starFly(b,'tprog',MTOT,tDone);
+    if(!$('mbubs').querySelector('.mbub')){tLock=true;await wait(900);if(run!==tRun)return;
+      if(tRound9===0&&!tAf){tAf=true;await say9('ttext','Aferin!');if(run!==tRun)return}
+      tRound9++;
+      if(tRound9>=MR.length){sfx.fanfare();confetti(70);await say9('ttext','Harika!');if(run!==tRun)return;award('tekrar',700);return}
+      mStart()}};
+  b.onpointerup=end;b.onpointercancel=end}
+let tAf=false;
+$('tspeak').onclick=()=>{ac();hush();sayP(tLast)};
+async function startTekrar(){tRun++;tRound9=0;tDone=0;tAf=false;tLock=true;const run=tRun;tLast='Yerine taşı!';$('ttext').textContent=tLast;$('mcards').innerHTML='';$('mbubs').innerHTML='';prog9('tprog',MTOT,0);
+  await introP;if(run!==tRun||curScreen!=='tekrar')return;await wait(250);if(run!==tRun)return;mStart()}
 
 /* ===== 3) İZİN VE YARDIM ===== */
 const IS=[
