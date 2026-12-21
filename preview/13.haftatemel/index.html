@@ -191,7 +191,6 @@
       caption: 'Derse geç kaldın. Kapının önünde bekliyorsun.',
       description: 'Sınıfın kapısı kapalı, öğrenci koridorda bekliyor.',
       instruction: 'Kapıdan girmek için ifadeleri sırayla kutulara sürükle. Kartlara dokunarak da sıralayabilirsin.',
-      reply: 'Buyurun.', replyFile: 'buyurun',
       discovery: 'Derse geç kaldığında özür dileyebilir, öğretmenine saygıyla hitap edebilir ve içeri girmek için izin isteyebilirsin.',
     },
     {
@@ -293,7 +292,7 @@
     solved.add(active);
     const stop = stops[active];
     render();
-    listen(stop.replyFile);
+    if (stop.replyFile) listen(stop.replyFile);
     activity.querySelector('.bubble').focus();
   }
 
@@ -409,7 +408,7 @@
       '<button class="primary" type="button"></button>';
     activity.querySelector('.reply').textContent = '✓ ' + (active === 1 ? 'Kapı açıldı!' : 'Doğru seçim!');
     const actions = activity.querySelector('.actions');
-    actions.append(playButton(stop.replyFile, stop.reply));
+    if (stop.replyFile) actions.append(playButton(stop.replyFile, stop.reply));
     if (active === 1) actions.append(playButton('izin', 'Örnek cümle'));
     activity.querySelector('.discovery span').textContent = stop.discovery;
     const next = activity.querySelector('.primary');

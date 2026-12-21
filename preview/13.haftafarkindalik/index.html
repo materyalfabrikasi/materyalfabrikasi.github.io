@@ -1236,7 +1236,7 @@ body::after{background:#E3EEF9!important}
 <div id="wipe"></div>
 
 <script>
-const CLIPS=new Set(["3-2-1-haydi", "acilis", "adin-ne", "aferin", "dinle-ve-goster", "dokun-ve-dinle", "gel", "harika", "haydi-sen-de-yap", "kalk", "lutfen", "lutfen-dedi-mi", "lutfen-demedim", "lutfen-dinle", "lutfen-gel", "lutfen-kalemi-al", "lutfen-kalemi-ver", "lutfen-kalk", "lutfen-kitabi-al", "lutfen-otur", "lutfen-silgiyi-ver", "lutfen-tahtaya-bak", "otur", "sen-de-soyle-lutfen", "tekrar-dene", "tesekkur-ederim", "yerine-tasi"]);
+const CLIPS=new Set(["3-2-1-haydi", "acilis", "adin-ne", "aferin", "dinle-ve-goster", "dokun-ve-dinle", "gel", "harika", "haydi-sen-de-yap", "kalk", "lutfen", "lutfen-dedi-mi", "lutfen-demedim", "lutfen-dinle", "lutfen-gel", "lutfen-kalemi-al", "lutfen-kalemi-ver", "lutfen-kalk", "lutfen-kitabi-al", "lutfen-kitabi-al-masaya-koy", "lutfen-kitabi-ver", "lutfen-otur", "lutfen-silgiyi-ver", "lutfen-tahtaya-bak", "otur", "sen-de-soyle-lutfen", "tekrar-dene", "tesekkur-ederim", "yerine-tasi"]);
 window.NOVIDEO=false;
 const ACTS=['nedi','canli','alver'];
 const TITLE={nedi:'Öğretmen Ne Dedi?',canli:'Canlı Sınıf',alver:'Al ve Ver'};
@@ -1487,12 +1487,12 @@ function cSet(img,pos){const e=$('ckid');if(img)e.src='gorsel/c-'+img+'.png';if(
 async function cMove(pos){const e=$('ckid');if(cPos===pos)return;cSet('gel',null);e.classList.add('walk');cSet(null,pos);await wait(950);e.classList.remove('walk')}
 function cHintLater(){clearTimeout(cIdle);const run=cRun,q=cqi;cIdle=setTimeout(()=>{if(run===cRun&&q===cqi&&!cLock)$('ckid').classList.add('hint')},4000)}
 async function cAsk(){const run=cRun;cLock=true;$('ckid').classList.remove('hint');
-  cLast=J[CR[cqi]].l; $('ctext').textContent=cLast; cLock=false; sayP(cLast); if(cqi===0)$('ckid').classList.add('hint'); else cHintLater()}
+  cLast=J[CR[cqi]].l; $('ctext').textContent=cLast; cLock=false; sayP(cLast); if(cqi===0||CR[cqi-1]==='bak')$('ckid').classList.add('hint'); else cHintLater()}
 async function cAct(k,run){
   if(k==='otur'){await cMove('sit');if(run!==cRun)return;cSet('otur')}
   else if(k==='kalk'){$('ckid').style.transition='none';cSet('kar','chair');void $('ckid').offsetWidth;$('ckid').style.transition=''}
   else if(k==='gel'){await cMove('front');if(run!==cRun)return;cSet('kar')}
-  else if(k==='bak'){await cMove('look');if(run!==cRun)return;cSet('bakkid')}
+  else if(k==='bak'){await cMove('look');if(run!==cRun)return;cSet('bakkid');await wait(1600);if(run!==cRun)return;cSet('kar')}
   else if(k==='dinle'){await cMove('home');if(run!==cRun)return;cSet('dinle')}
   $('ckid').classList.remove('happy');void $('ckid').offsetWidth;$('ckid').classList.add('happy')}
 async function cTap(){
@@ -1511,8 +1511,8 @@ async function startCanli(){cRun++;cqi=0;cLock=true;clearTimeout(cIdle);const ru
   await introP; if(run!==cRun||curScreen!=='canli')return; await wait(250); if(run!==cRun)return; cAsk()}
 
 /* ===== 3) AL VE VER ===== */
-const AIT={kalem:{ic:'n-kalem',c:'#3B82D6',ver:'Lütfen kalemi ver.'},silgi:{ic:'n-silgi',c:'#FFC23D',ver:'Lütfen silgiyi ver.'},kitap:{ic:'n-kitap',c:'#E5453A',al:'Lütfen kitabı al.'}};
-const AR=[['ver','kalem'],['ver','silgi'],['al','kitap'],['ver','kalem'],['ver','silgi']];
+const AIT={kalem:{ic:'n-kalem',c:'#3B82D6',ver:'Lütfen kalemi ver.'},silgi:{ic:'n-silgi',c:'#FFC23D',ver:'Lütfen silgiyi ver.'},kitap:{ic:'n-kitap',c:'#E5453A',ver:'Lütfen kitabı ver.',al:'Lütfen kitabı al, masaya koy.'}};
+const AR=[['ver','kalem'],['ver','silgi'],['ver','kitap'],['al','kitap']];
 const ASLOT=[[50,-58],[160,-58],[270,-58]];
 let aRun=0,aLock=true,ari=0,aMiss=0,aLast='Yerine taşı!';
 const aSvg=k=>`<img src="gorsel/e-${k}.png" alt="" draggable="false">`;
@@ -1537,7 +1537,7 @@ function aToTray(d){const i=aFree();$('aitems').appendChild(d);d.style.opacity=1
 async function aDone(m){const run=aRun;spark(m==='ver'?$('ahand'):$('atray'),'ascene');aKid('kar');
   sfx.win(ari); confetti(16); ari++; starFly($('akid'),'aprog',AR.length,ari);
   if(m==='ver'){await say9('atext','Teşekkür ederim.'); if(run!==aRun)return; await wait(400); if(run!==aRun)return;
-    const d=$('aheld').querySelector('.ait'); if(d){const a=d.getBoundingClientRect();aToTray(d);const b=d.getBoundingClientRect();d.style.transition='none';d.style.transform=`translate(${(a.left-b.left)/stageS}px,${(a.top-b.top)/stageS}px)`;void d.offsetWidth;d.style.transition='transform .6s cubic-bezier(.5,0,.3,1)';d.style.transform='';setTimeout(()=>{d.style.transition=''},650)}
+    const nx=AR[ari],ck=AR[ari-1][1]; const d=(nx&&nx[0]==='al'&&nx[1]===ck)?null:$('aheld').querySelector('.ait'); if(d){const a=d.getBoundingClientRect();aToTray(d);const b=d.getBoundingClientRect();d.style.transition='none';d.style.transform=`translate(${(a.left-b.left)/stageS}px,${(a.top-b.top)/stageS}px)`;void d.offsetWidth;d.style.transition='transform .6s cubic-bezier(.5,0,.3,1)';d.style.transform='';setTimeout(()=>{d.style.transition=''},650)}
     $('ahand').classList.add('away'); await wait(700); if(run!==aRun)return}
   else{if(ari%2===0&&ari<AR.length){await say9('atext','Aferin!'); if(run!==aRun)return}else{await wait(600); if(run!==aRun)return} $('ahand').classList.add('away'); await wait(650); if(run!==aRun)return}
   if(ari>=AR.length){sfx.fanfare();confetti(70);await say9('atext','Harika!');if(run!==aRun)return;award('alver',700);return}
@@ -1560,14 +1560,14 @@ $('abub').onclick=async()=>{const [m]=AR[ari]||[];if(aLock||m!=='iste'||curScree
     d.style.transition='none';d.style.transform=`translate(${(a.left-b.left)/stageS}px,${(a.top-b.top)/stageS}px)`;void d.offsetWidth;d.style.transition='transform .6s cubic-bezier(.5,0,.3,1)';d.style.transform='';setTimeout(()=>{d.style.transition='';},650)}
   await wait(650); if(run!==aRun)return; aDone('iste')};
 async function aRound(){const run=aRun,[m,k]=AR[ari];aLock=true;aMiss=0;swap('ascene');pen(false);aKid('kar');
-  if(m==='al'||m==='iste'){const d=aEl(k);d.style.left='0px';d.style.top='0px';d.dataset.x=0;d.dataset.y=0;$('aheld').appendChild(d);if(m==='al'&&k==='kalem')pen(true)}
+  if((m==='al'||m==='iste')&&!$('aheld').querySelector('.ait')){const d=aEl(k);d.style.left='0px';d.style.top='0px';d.dataset.x=0;d.dataset.y=0;$('aheld').appendChild(d);if(m==='al'&&k==='kalem')pen(true)}
   $('ahand').classList.remove('away'); await wait(700); if(run!==aRun)return;
   if(m==='iste'){$('abub').classList.add('on');aLast='Sen de söyle: Lütfen!'}else aLast=AIT[k][m];
   await say9('atext',aLast); if(run!==aRun)return; aLock=false}
 $('aspeak').onclick=()=>{ac();hush();sayP(aLast)};
 async function startAlver(){aRun++;ari=0;aLock=true;const run=aRun;aLast='Yerine taşı!';$('atext').textContent=aLast;prog9('aprog',AR.length,0);
   $('aheld').innerHTML='';$('aitems').innerHTML='';$('ahand').classList.add('away');aKid('kar');$('abub').classList.remove('on');pen(false);
-  [['kalem',0],['silgi',1]].forEach(([k,i])=>{const d=aEl(k);aPlace(d,i);$('aitems').appendChild(d)});
+  [['kalem',0],['silgi',1],['kitap',2]].forEach(([k,i])=>{const d=aEl(k);aPlace(d,i);$('aitems').appendChild(d)});
   await introP; if(run!==aRun||curScreen!=='alver')return; await wait(250); if(run!==aRun)return; aRound()}
 
 izleOpen=function(){hush();const v=$('vidEl');try{v.pause();v.currentTime=0}catch(e){}$('vidWrap').classList.remove('playing','ended');go('izle')};
