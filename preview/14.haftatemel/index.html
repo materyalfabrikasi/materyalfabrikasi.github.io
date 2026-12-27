@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f6f1">
+<title>Sözcükler Karıştı!</title>
+<link rel="stylesheet" href="sozcukler/oyun.css">
+<script src="sozcukler/oyun.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="site-header">
+      <img class="logo" src="1.svg" alt="Ülkem Yanımda" width="196" height="57">
+      <a class="other-game" href="okulun-sesi.html">Ses eşleştirme <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <div>
+          <h1 id="title">Sözcükler <span>Karıştı!</span></h1>
+          <p>Sözcüklere doğru sırayla dokun.</p>
+        </div>
+        <div class="progress-card">
+          <span id="progress-label">0 / 5 tamamlandı</span>
+          <progress id="progress" value="0" max="5" aria-label="Tamamlanan konuşmalar"></progress>
+        </div>
+      </section>
+
+      <nav id="scene-nav" class="scene-nav" aria-label="Konuşmalar"></nav>
+
+      <section id="play" class="game" aria-labelledby="scene-title">
+        <figure class="scene-card">
+          <img id="scene-image" class="scene-image" alt="" width="1200" height="800" fetchpriority="high">
+          <figcaption>
+            <h2 id="scene-title" tabindex="-1"></h2>
+            <p id="scene-context"></p>
+          </figcaption>
+        </figure>
+
+        <section class="exercise" aria-labelledby="exercise-title">
+          <h2 id="exercise-title">Cümleni oluştur.</h2>
+          <div class="sentence">
+            <p class="speaker">Masal</p>
+            <div id="sentence-words" class="word-row" aria-label="Cümlendeki sözcükler"></div>
+            <p id="student-line" class="spoken-line" hidden></p>
+          </div>
+          <div id="word-area" class="word-area">
+            <p class="speaker" id="word-label">Karışık sözcükler</p>
+            <div id="word-bank" class="word-row" aria-labelledby="word-label" role="group"></div>
+          </div>
+          <div id="reply" class="reply" hidden>
+            <p id="reply-speaker" class="speaker"></p>
+            <p id="reply-line" class="spoken-line"></p>
+          </div>
+          <p id="feedback" class="feedback" role="status"></p>
+
+          <div class="actions">
+            <button id="retry" class="button secondary" type="button" disabled>
+              <span aria-hidden="true">↻</span> Yeniden dene
+            </button>
+            <button id="check" class="button primary" type="button" disabled>Kontrol et</button>
+            <button id="next" class="button primary" type="button" hidden></button>
+          </div>
+        </section>
+      </section>
+
+      <section id="finish" class="finish" aria-labelledby="finish-title" hidden>
+        <div class="finish-mark" aria-hidden="true">✓</div>
+        <h2 id="finish-title" tabindex="-1">Tebrikler</h2>
+        <p>Okuldaki beş konuşmayı da tamamladın.</p>
+        <button id="restart" class="button primary" type="button">Tekrar oyna</button>
+      </section>
+      <noscript>Oyunu oynamak için tarayıcında JavaScript’i etkinleştir.</noscript>
+    </main>
+  </div>
+</body>
+</html>

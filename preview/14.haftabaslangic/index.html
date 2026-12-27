@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3e9">
+  <title>Sınıfta Bir Gün</title>
+  <link rel="stylesheet" href="css/oyun.css">
+  <script defer src="scripts/icerik.js"></script>
+  <script defer src="scripts/oyun.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <img class="brand" src="1.svg" alt="Ülkem Yanımda" width="134" height="39">
+      <button id="sound" class="quiet" type="button" aria-pressed="true"><span aria-hidden="true">♫</span> <span id="sound-label">Ses açık</span></button>
+    </header>
+
+    <main>
+      <section id="welcome" class="hero">
+        <div class="hero-copy">
+          <h1>Sınıfta<br> Bir Gün</h1>
+          <p class="intro">Oku ve resmi seç. Sınıfa girerken ne dersin? Okulda kime ne dersin?</p>
+          <button class="primary" id="start" type="button">Oyuna başla <span aria-hidden="true">→</span></button>
+        </div>
+        <img class="hero-art" src="assets/images/kapak.webp" width="768" height="512" alt="Bir öğrenci okul koridorunda öğretmeniyle karşılaşıyor.">
+      </section>
+
+      <section id="game" hidden aria-labelledby="mission-title">
+        <div class="game-top">
+          <div>
+            <p id="step" class="eyebrow"></p>
+            <h1 id="mission-title" tabindex="-1"></h1>
+          </div>
+          <div class="progress-box">
+            <span id="progress-label"></span>
+            <progress id="progress" max="10" value="0" aria-label="Tamamlanan adım"></progress>
+          </div>
+        </div>
+        <div id="play" class="play-card">
+          <header class="instruction">
+            <p id="context"></p>
+            <h2 id="prompt" tabindex="-1"></h2>
+            <p id="direction" hidden></p>
+          </header>
+          <div id="scene" hidden></div>
+          <div id="scene-controls" hidden></div>
+          <div id="choices" hidden></div>
+          <div class="response">
+            <p id="feedback" class="feedback" role="status" aria-atomic="true"></p>
+            <button id="next" class="primary" type="button" hidden>Devam et <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="finish" class="hero finish" hidden>
+        <div class="hero-copy">
+          <p class="eyebrow">Sınıfta Bir Gün</p>
+          <h1 id="finish-title" tabindex="-1">Tebrikler!</h1>
+          <p class="intro">Okuldaki dört görevi de tamamladın.</p>
+          <dl class="summary">
+            <div><dt>Tamamladığın adım</dt><dd id="finished-count"></dd></div>
+            <div><dt>İlk denemede doğru</dt><dd id="first-count"></dd></div>
+          </dl>
+          <p class="transfer">Öğretmenini anlamazsan şöyle sorabilirsin.<br><strong>“Anlamadım. Tekrar eder misiniz?”</strong></p>
+          <button id="again" class="primary" type="button">Yeniden oyna <span aria-hidden="true">↻</span></button>
+        </div>
+        <img class="hero-art" src="assets/images/okul-cikisi.webp" width="768" height="512" alt="">
+      </section>
+
+      <nav aria-label="Görevler" class="route">
+        <ol id="route"></ol>
+      </nav>
+    </main>
+  </div>
+  <noscript>Oyunu oynamak için tarayıcında JavaScript’i etkinleştir.</noscript>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b37">
+  <title>Bir Orta Yol Bulalım!</title>
+  <link rel="icon" href="1.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="oyun.css">
+  <script defer src="oyun.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="bar">
+      <img class="brand" src="1.svg" alt="Ülkem Yanımda" width="134" height="39">
+      <span class="course">Çevrim içi Türkçe ve Türk Kültürü dersi</span>
+      <button class="sound" type="button" id="sound" aria-pressed="true"><span aria-hidden="true">◖))</span> <span id="sound-label">Ses açık</span></button>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="welcome" class="hero">
+      <div class="intro">
+        <h1>Bir Orta Yol<br><em>Bulalım!</em></h1>
+        <p class="intro-copy">Okuldaki anlaşmazlıkları çöz. Dört görevi bitir ve köprüyü tamamla.</p>
+        <div class="entry"><button id="start" class="primary" type="button">Oyuna başla <span aria-hidden="true">→</span></button><span class="duration">◷ &nbsp; 5–7 dakika</span></div>
+      </div>
+      <div id="hero-bridge"></div>
+    </section>
+
+    <section class="progress" aria-label="Köprü ilerlemesi">
+      <div class="progress-heading"><strong>Uzlaşma köprüsü</strong><span id="count">0 / 8 parça</span></div>
+      <div id="values" class="values"></div>
+    </section>
+
+    <section id="map" class="map" aria-labelledby="map-title">
+      <h2 id="map-title">Okuldaki görevlerin</h2>
+      <div class="map-grid" id="map-grid"></div>
+    </section>
+
+    <section id="game" class="game" hidden>
+      <aside class="game-side" aria-label="Görev sahnesi ve köprü">
+        <div class="location-scene" id="scene">
+          <span id="location" class="location"></span>
+          <div id="cast" class="cast"></div>
+        </div>
+        <div id="game-bridge"></div>
+      </aside>
+      <article class="panel" id="panel"></article>
+    </section>
+
+    <section id="finish" class="finish" hidden>
+      <div class="finish-text">
+        <p class="eyebrow"><span></span> 4 GÖREV TAMAMLANDI</p>
+        <h2 id="finish-title" tabindex="-1">Kültürümüzle Köprü Kurduk!</h2>
+        <p>Herkesi dinledin ve birlikte çözüm aradın. İki kültürdeki benzerlikleri düşündün.</p>
+        <div id="reflection-summary" class="summary"></div>
+        <button id="restart" class="primary" type="button">Yeniden oyna <span aria-hidden="true">↻</span></button>
+      </div>
+      <div id="finish-bridge"></div>
+    </section>
+
+    <div class="campus" id="campus" role="img" aria-label="Okul ve bahçedeki uzlaşma köprüsü. 0 / 8 parça hazır.">
+      <div class="bridge-art" aria-hidden="true">
+        <div class="far-rail"></div><div class="deck" id="deck"></div><div class="near-rail"></div>
+      </div>
+      <div class="campus-label" aria-hidden="true"><span></span> UZLAŞMA KÖPRÜSÜ</div>
+    </div>
+  </main>
+  <footer><span>Çevrim içi Türkçe ve Türk Kültürü dersi</span></footer>
+</body>
+</html>
